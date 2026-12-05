@@ -1,0 +1,3769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medical Exam – Part 2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .option-card {
+      transition: all 0.15s ease-in-out;
+    }
+    .option-card:hover:not(.locked) {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+    }
+    .option-selected {
+      border-color: #2563eb !important;
+      background-color: #eff6ff !important;
+      box-shadow: 0 0 0 1px #2563eb;
+    }
+    .option-correct {
+      border-color: #16a34a !important;
+      background-color: #f0fdf4 !important;
+      box-shadow: 0 0 0 1px #16a34a;
+    }
+    .option-incorrect {
+      border-color: #dc2626 !important;
+      background-color: #fef2f2 !important;
+      box-shadow: 0 0 0 1px #dc2626;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Exam Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold tracking-wide uppercase bg-slate-900 text-white">
+              Faculty of Nursing
+            </span>
+            <span id="exam-status-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">
+              In Progress
+            </span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">
+              Digestive, Endocrine &amp; Female Reproductive Systems
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight mt-1">
+            Medical Exam – Part 2
+          </h1>
+          <p class="text-xs text-slate-500">
+            Multiple-Choice Questions (140) • Complete the Table (40) • Matching Questions (50) • Bilingual Questions / English Answers Only
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 text-right">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Completed</div>
+            <div class="text-sm font-bold text-slate-900">
+              <span id="answered-count">0</span> / <span id="total-questions-count">230</span> Items
+            </div>
+          </div>
+
+          <button
+            id="submit-exam-btn"
+            type="button"
+            onclick="openSubmitModal()"
+            class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold text-sm shadow-sm transition cursor-pointer"
+          >
+            Submit &amp; Grade Exam
+          </button>
+
+          <button
+            id="reset-exam-btn"
+            type="button"
+            onclick="openResetModal()"
+            class="hidden px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm shadow-sm transition cursor-pointer"
+          >
+            Retake Exam
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pt-3 mt-3 border-t border-slate-100" aria-label="Exam Sections">
+        <button type="button" onclick="switchTab('all')" data-tab="all" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white whitespace-nowrap cursor-pointer">
+          All Sections (230)
+        </button>
+        <button type="button" onclick="switchTab('mcq')" data-tab="mcq" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap cursor-pointer">
+          Multiple-Choice Questions (140)
+        </button>
+        <button type="button" onclick="switchTab('analysis')" data-tab="analysis" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap cursor-pointer">
+          Complete the Table (40)
+        </button>
+        <button type="button" onclick="switchTab('matching')" data-tab="matching" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap cursor-pointer">
+          Matching Questions (50)
+        </button>
+        <button type="button" onclick="switchTab('coverage')" data-tab="coverage" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 whitespace-nowrap cursor-pointer">
+          Lecture Coverage Report
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+    <!-- Score Summary Banner (Hidden until submission) -->
+    <section id="results-dashboard" class="hidden bg-white border-2 border-blue-600 rounded-2xl p-6 shadow-md">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-blue-100 text-blue-800">
+            Examination Score Report
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-2">
+            Medical Exam – Part 2 Graded
+          </h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Review your overall score and check which questions were answered correctly or incorrectly below.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-center">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Total Score</div>
+            <div id="score-total-display" class="text-xl sm:text-2xl font-extrabold text-blue-700 mt-0.5">0 / 350</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-center">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Percentage</div>
+            <div id="score-percent-display" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">0%</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-center">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Part 1 (MCQs)</div>
+            <div id="score-part1-display" class="text-lg sm:text-xl font-bold text-slate-800 mt-0.5">0 / 140</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-center">
+            <div class="text-xs font-semibold text-slate-500 uppercase">Part 2 &amp; Part 3</div>
+            <div id="score-part23-display" class="text-lg sm:text-xl font-bold text-slate-800 mt-0.5">0 / 210</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post-submission Review Filters -->
+      <div class="mt-6 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Filter Graded Items:</div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="filterReview('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white cursor-pointer">
+            Show All
+          </button>
+          <button type="button" onclick="filterReview('incorrect')" data-filter="incorrect" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 cursor-pointer">
+            Incorrect Only
+          </button>
+          <button type="button" onclick="filterReview('correct')" data-filter="correct" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 cursor-pointer">
+            Correct Only
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: MULTIPLE-CHOICE QUESTIONS (140 QUESTIONS) -->
+    <section id="section-mcq" class="space-y-4">
+      <div class="bg-slate-900 text-white rounded-2xl px-6 py-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">Multiple-choice questions: Select the one most appropriate answer (140 questions)</h2>
+          <p dir="rtl" lang="ar" class="text-sm font-semibold text-blue-200 mt-1">
+            أسئلة الاختيار من متعدد: اختر الإجابة الواحدة الأكثر ملاءمة (140 سؤالاً)
+          </p>
+          <p class="text-xs text-slate-300 mt-1">Questions 1–100: Digestive &amp; Endocrine Systems • Questions 101–140: Female Reproductive System.</p>
+        </div>
+        <span class="text-xs font-semibold bg-white/10 px-3 py-1 rounded-lg self-start sm:self-center">
+          140 Questions
+        </span>
+      </div>
+      <div id="mcq-container" class="space-y-4"></div>
+    </section>
+
+    <!-- SECTION 2: COMPLETE THE TABLE (40 QUESTIONS) -->
+    <section id="section-analysis" class="space-y-4">
+      <div class="bg-slate-900 text-white rounded-2xl px-6 py-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">Complete the table: Write the prefix, root or combining form, suffix and meaning. Use a dash if absent (40 questions)</h2>
+          <p dir="rtl" lang="ar" class="text-sm font-semibold text-blue-200 mt-1">
+            أكمل الجدول: اكتب الـ prefix والـ root أو صيغة الجمع والـ suffix والمعنى باللغة الإنجليزية. استخدم شرطة (-) إذا كان الجزء غير موجود (40 سؤالاً)
+          </p>
+        </div>
+        <span class="text-xs font-semibold bg-white/10 px-3 py-1 rounded-lg self-start sm:self-center">
+          40 Questions
+        </span>
+      </div>
+      <div id="analysis-container" class="space-y-4"></div>
+    </section>
+
+    <!-- SECTION 3: MATCHING QUESTIONS (50 QUESTIONS: 5 EXERCISES × 10 ITEMS) -->
+    <section id="section-matching" class="space-y-4">
+      <div class="bg-slate-900 text-white rounded-2xl px-6 py-4 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">Matching questions: Match each medical term with its appropriate meaning (50 questions across 5 exercises)</h2>
+          <p dir="rtl" lang="ar" class="text-sm font-semibold text-blue-200 mt-1">
+            أسئلة التوصيل: طابق كل مصطلح طبي مع معناه المناسب باللغة الإنجليزية (50 سؤالاً موزعة على 5 تمارين)
+          </p>
+        </div>
+        <span class="text-xs font-semibold bg-white/10 px-3 py-1 rounded-lg self-start sm:self-center">
+          50 Questions
+        </span>
+      </div>
+      <div id="matching-container" class="space-y-6"></div>
+    </section>
+
+    <!-- LECTURE COVERAGE REPORT SECTION -->
+    <section id="section-coverage" class="hidden bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-6">
+      <div class="border-b border-slate-200 pb-4">
+        <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-indigo-900 text-white">
+          Curriculum Audit &amp; Blueprint
+        </span>
+        <h2 class="text-2xl font-extrabold text-slate-900 mt-1">
+          Detailed Coverage Report — Both Lectures (45 Pages Total)
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-600 mt-1">
+          Complete page-by-page mapping verifying 100% coverage of every definition, word element, table, clinical condition, procedure, abbreviation, and readable diagram across both uploaded lectures.
+        </p>
+      </div>
+      <div id="coverage-report-content" class="space-y-6"></div>
+    </section>
+
+    <!-- Bottom Submit Bar -->
+    <div id="bottom-submit-bar" class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="text-sm text-slate-600">
+        Completed <strong id="bottom-answered-count" class="text-slate-900">0</strong> of <strong id="bottom-total-count" class="text-slate-900">230</strong> items. Submit to lock your answers and calculate your score.
+      </div>
+      <button
+        type="button"
+        onclick="openSubmitModal()"
+        class="w-full sm:w-auto px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-sm transition cursor-pointer"
+      >
+        Submit &amp; Grade Exam
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Custom Modal Dialog (No alert/confirm) -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">Confirm Action</h3>
+      <p id="modal-message" class="text-sm text-slate-600 mt-2 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-3 mt-6">
+        <button
+          id="modal-cancel-btn"
+          type="button"
+          onclick="closeModal()"
+          class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-semibold text-sm cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          id="modal-confirm-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm cursor-pointer"
+        >
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. PART 1: MULTIPLE-CHOICE QUESTIONS (140 UNIQUE QUESTIONS)
+          - English question first, followed directly by Arabic translation
+          - Medical terms, prefixes, roots, combining forms & suffixes kept in English
+          - All answer options in English only
+       ========================================================================= */
+    const mcqData = [
+      // --- LECTURE 1: DIGESTIVE SYSTEM (Pages 1–14) ---
+      {
+        id: 1,
+        source: "Lecture 1 (Digestive & Endocrine), Page 1",
+        question: "To determine the meaning of a constructed medical term, in what exact order should you decipher its word parts before combining them?",
+        questionAr: "لتحديد معنى المصطلح الطبي المركب، ما الترتيب الدقيق الذي يجب اتباعه لتفسير أجزائه قبل دمجها معاً؟",
+        options: [
+          "Prefix first, root word second, and suffix last",
+          "Suffix first, prefix second, and root word last",
+          "Root word first, combining vowel second, and prefix last",
+          "Combining vowel first, suffix second, and root word last"
+        ],
+        correct: 1
+      },
+      {
+        id: 2,
+        source: "Lecture 1 (Digestive & Endocrine), Page 1",
+        question: "Which three letters are listed in the study guide as the usual combining vowels used to connect two word parts?",
+        questionAr: "ما الحروف الثلاثة المذكورة كحروف ربط معتادة تُستخدم لربط جزأين من أجزاء الكلمة الطبية؟",
+        options: [
+          "a, u, or y",
+          "a, e, or u",
+          "o, i, or e",
+          "i, u, or y"
+        ],
+        correct: 2
+      },
+      {
+        id: 3,
+        source: "Lecture 1 (Digestive & Endocrine), Page 1",
+        question: "In the constructed medical term MICRO / SCOP / IC, what does the middle word root SCOP mean?",
+        questionAr: "في المصطلح الطبي المركب MICRO / SCOP / IC، ماذا يعني الجذر الأوسط SCOP؟",
+        options: [
+          "Small",
+          "Pertaining to",
+          "Viewing instrument",
+          "Love of"
+        ],
+        correct: 2
+      },
+      {
+        id: 4,
+        source: "Lecture 1 (Digestive & Endocrine), Page 1",
+        question: "In the constructed medical term HEM/O/PHILIA, the suffix -PHILIA means",
+        questionAr: "في المصطلح الطبي المركب HEM/O/PHILIA، فإن اللاحقة -PHILIA تعني:",
+        options: [
+          "Love of",
+          "Blood",
+          "Condition of pain",
+          "Surgical incision"
+        ],
+        correct: 0
+      },
+      {
+        id: 5,
+        source: "Lecture 1 (Digestive & Endocrine), Page 2",
+        question: "How must students learn the meanings of nonconstructed medical terms (such as eponyms, acronyms, abbreviations, and foreign-derived words)?",
+        questionAr: "كيف يجب أن يتعلم الطلاب معاني المصطلحات الطبية غير المركبة (مثل الأسماء المنسوبة لأشخاص، والمختصرات، والكلمات ذات الأصل الأجنبي)؟",
+        options: [
+          "By splitting them into a Greek prefix and Latin suffix",
+          "By inserting a combining vowel between syllables",
+          "By committing them directly to memory",
+          "By reading them backward from the final consonant"
+        ],
+        correct: 2
+      },
+      {
+        id: 6,
+        source: "Lecture 1 (Digestive & Endocrine), Page 2",
+        question: "The nonconstructed term 'pasteurize', which refers to heating milk to kill harmful microorganisms, is derived from the name of",
+        questionAr: "المصطلح غير المركب 'pasteurize'، الذي يشير إلى تسخين الحليب لقتل الكائنات الدقيقة الضارة، مشتق من اسم:",
+        options: [
+          "Thomas Addison",
+          "Louis Pasteur",
+          "Harvey Cushing",
+          "Robert Graves"
+        ],
+        correct: 1
+      },
+      {
+        id: 7,
+        source: "Lecture 1 (Digestive & Endocrine), Page 3",
+        question: "In the digestive system root table, the word root CIRRH means",
+        questionAr: "في جدول جذور الجهاز الهضمي، فإن الجذر CIRRH يعني:",
+        options: [
+          "Orange",
+          "Bile or gall",
+          "Tongue",
+          "Breath"
+        ],
+        correct: 0
+      },
+      {
+        id: 8,
+        source: "Lecture 1 (Digestive & Endocrine), Page 3",
+        question: "Which digestive system word root means lip?",
+        questionAr: "أي جذر من جذور الجهاز الهضمي يعني الشفة؟",
+        options: [
+          "GLOSS",
+          "CHEIL",
+          "HALIT",
+          "LAPAR"
+        ],
+        correct: 1
+      },
+      {
+        id: 9,
+        source: "Lecture 1 (Digestive & Endocrine), Page 3",
+        question: "The digestive word root CHOL refers to",
+        questionAr: "يشير الجذر الهضمي CHOL إلى:",
+        options: [
+          "Feces",
+          "Abdomen",
+          "Bile or gall",
+          "Small growth"
+        ],
+        correct: 2
+      },
+      {
+        id: 10,
+        source: "Lecture 1 (Digestive & Endocrine), Page 3",
+        question: "Which pair of digestive word roots refers to feces and flow, respectively?",
+        questionAr: "أي زوج من جذور الجهاز الهضمي يشير إلى البراز والتدفق على التوالي؟",
+        options: [
+          "FEC and FLUX",
+          "ILE and LITH",
+          "PEPS and POLYP",
+          "GASTR and HEPAT"
+        ],
+        correct: 0
+      },
+      {
+        id: 11,
+        source: "Lecture 1 (Digestive & Endocrine), Page 3",
+        question: "The digestive word roots PEPS and PEPT both mean",
+        questionAr: "كلا الجذرين الهضميين PEPS و PEPT يعنيان:",
+        options: [
+          "Digestion",
+          "Stone",
+          "Tongue",
+          "Diverticulum"
+        ],
+        correct: 0
+      },
+      {
+        id: 12,
+        source: "Lecture 1 (Digestive & Endocrine), Page 3",
+        question: "What is the English meaning of the digestive word root ILE?",
+        questionAr: "ما المعنى باللغة الإنجليزية للجذر الهضمي ILE؟",
+        options: [
+          "To roll, ileum",
+          "Small growth",
+          "Breath",
+          "Liver"
+        ],
+        correct: 0
+      },
+      {
+        id: 13,
+        source: "Lecture 1 (Digestive & Endocrine), Page 3",
+        question: "In the digestive prefixes table, which prefix means 'back'?",
+        questionAr: "في جدول بادئات الجهاز الهضمي، أي بادئة تعني 'للخلف' أو 'رجوع'؟",
+        options: [
+          "DYS-",
+          "ENDO-",
+          "RE-",
+          "EX-"
+        ],
+        correct: 2
+      },
+      {
+        id: 14,
+        source: "Lecture 1 (Digestive & Endocrine), Page 4",
+        question: "Which digestive suffix means 'suturing'?",
+        questionAr: "أي لاحقة من لواحق الجهاز الهضمي تعني الخياطة الجراحية؟",
+        options: [
+          "-RRHAPHY",
+          "-SCOPY",
+          "-STOMY",
+          "-TOMY"
+        ],
+        correct: 0
+      },
+      {
+        id: 15,
+        source: "Lecture 1 (Digestive & Endocrine), Page 4",
+        question: "How do the digestive suffixes -STOMY and -TOMY differ in meaning?",
+        questionAr: "كيف تختلف اللاحقتان الهضميتان -STOMY و -TOMY في المعنى؟",
+        options: [
+          "-STOMY means to view, whereas -TOMY means pain",
+          "-STOMY means surgical creation of an opening, whereas -TOMY means incision or to cut",
+          "-STOMY means suturing, whereas -TOMY means inflammation",
+          "-STOMY means state of, whereas -TOMY means surgical removal"
+        ],
+        correct: 1
+      },
+      {
+        id: 16,
+        source: "Lecture 1 (Digestive & Endocrine), Page 4",
+        question: "Which digestive suffix specifically means 'pain'?",
+        questionAr: "أي لاحقة من لواحق الجهاز الهضمي تعني تحديداً 'ألم'؟",
+        options: [
+          "-DYNIA",
+          "-OSIS",
+          "-SIS",
+          "-IA"
+        ],
+        correct: 0
+      },
+      {
+        id: 17,
+        source: "Lecture 1 (Digestive & Endocrine), Page 5",
+        question: "An acute inflammation of the gastrointestinal tract accompanied by severe diarrhea is defined as",
+        questionAr: "يُعرَّف الالتهاب الحاد في الجهاز الهضمي المصحوب بإسهال شديد بأنه:",
+        options: [
+          "Constipation",
+          "Dysentery",
+          "Dyspepsia",
+          "Flatulence"
+        ],
+        correct: 1
+      },
+      {
+        id: 18,
+        source: "Lecture 1 (Digestive & Endocrine), Page 5",
+        question: "On the Bristol Stool Chart, which stool type is described as 'sausage-shaped but lumpy'?",
+        questionAr: "في مخطط بريستول للبراز (Bristol Stool Chart)، أي نوع من البراز يُوصف بأنه على شكل نقانق ولكن متكتل؟",
+        options: [
+          "Type 1",
+          "Type 2",
+          "Type 4",
+          "Type 5"
+        ],
+        correct: 1
+      },
+      {
+        id: 19,
+        source: "Lecture 1 (Digestive & Endocrine), Page 5",
+        question: "Which Bristol Stool Chart classification describes 'soft blobs with clear-cut edges (passed easily)'?",
+        questionAr: "أي تصنيف في مخطط بريستول للبراز (Bristol Stool Chart) يصف الكتل اللينة ذات الحواف الواضحة التي تمر بسهولة؟",
+        options: [
+          "Type 3",
+          "Type 5",
+          "Type 6",
+          "Type 7"
+        ],
+        correct: 1
+      },
+      {
+        id: 20,
+        source: "Lecture 1 (Digestive & Endocrine), Page 6",
+        question: "Dyspepsia is commonly called indigestion and presents with symptoms of",
+        questionAr: "يُسمى dyspepsia شائعاً بعسر الهضم ويظهر بأعراض تتمثل في:",
+        options: [
+          "Yellow-orange skin discoloration and ascites",
+          "Stomach or esophageal pain or discomfort",
+          "Inflamed, cracked, and chapped lips",
+          "Severe watery diarrhea with mucus"
+        ],
+        correct: 1
+      },
+      {
+        id: 21,
+        source: "Lecture 1 (Digestive & Endocrine), Page 6",
+        question: "How is gas (flatus) generated in the lower digestive tract according to the lecture?",
+        questionAr: "كيف يتكون الغاز (flatus) في الجزء السفلي من الجهاز الهضمي وفقاً للمحاضرة؟",
+        options: [
+          "By reflux of stomach acid into the esophagus",
+          "By the action of bacteria on food in the lower digestive tract",
+          "By gallstones obstructing the common bile duct",
+          "By excessive peristaltic contractions of the colon"
+        ],
+        correct: 1
+      },
+      {
+        id: 22,
+        source: "Lecture 1 (Digestive & Endocrine), Page 7",
+        question: "Which alternative medical term is explicitly listed alongside gastrodynia for stomach pain?",
+        questionAr: "ما المصطلح الطبي البديل المذكور صراحةً إلى جانب gastrodynia للدلالة على ألم المعدة؟",
+        options: [
+          "Gastralgia",
+          "Gingivitis",
+          "Cheilitis",
+          "Peritonitis"
+        ],
+        correct: 0
+      },
+      {
+        id: 23,
+        source: "Lecture 1 (Digestive & Endocrine), Page 7",
+        question: "What anatomical feature is highlighted in the magnified illustration accompanying halitosis?",
+        questionAr: "ما السمة التشريحية الموضحة في الرسم المكبر المصاحب لحالة halitosis؟",
+        options: [
+          "Gallstones inside the common bile duct",
+          "Bacteria on the tongue surface",
+          "Diverticula along the intestinal wall",
+          "Ulceration of the duodenal lining"
+        ],
+        correct: 1
+      },
+      {
+        id: 24,
+        source: "Lecture 1 (Digestive & Endocrine), Page 8",
+        question: "How does bulimia differ from anorexia nervosa in the eating disorders section?",
+        questionAr: "كيف تختلف حالة bulimia عن anorexia nervosa في قسم اضطرابات الأكل؟",
+        options: [
+          "Bulimia is the complete refusal to eat, whereas anorexia is overeating",
+          "Bulimia is a 'binge and purge' pattern of overeating followed by vomiting, whereas anorexia is the refusal to eat",
+          "Bulimia is caused by Vitamin B deficiency, whereas anorexia is bacterial",
+          "Bulimia is an intestinal obstruction, whereas anorexia is esophageal reflux"
+        ],
+        correct: 1
+      },
+      {
+        id: 25,
+        source: "Lecture 1 (Digestive & Endocrine), Page 8",
+        question: "Inflammation and splitting of the lip and/or corners of the mouth (cheilitis) may indicate a deficiency in",
+        questionAr: "قد يشير التهاب وتشقق الشفة أو زوايا الفم (cheilitis) إلى نقص في:",
+        options: [
+          "Vitamin B",
+          "Dietary iodine",
+          "Serum calcium",
+          "Antidiuretic hormone"
+        ],
+        correct: 0
+      },
+      {
+        id: 26,
+        source: "Lecture 1 (Digestive & Endocrine), Page 9",
+        question: "What is the medical term for the general condition of stones in the gallbladder (gallstones)?",
+        questionAr: "ما المصطلح الطبي للحالة العامة المتمثلة في وجود حصوات في المرارة (gallstones)؟",
+        options: [
+          "Cholelithiasis",
+          "Diverticulitis",
+          "Polyposis",
+          "Volvulus"
+        ],
+        correct: 0
+      },
+      {
+        id: 27,
+        source: "Lecture 1 (Digestive & Endocrine), Page 9",
+        question: "In cirrhosis, lost liver cells are gradually replaced by which two tissue components, leading to yellow-orange skin discoloration?",
+        questionAr: "في حالة cirrhosis، يتم استبدال خلايا الكبد المفقودة تدريجياً بأي مكونين نسيجيين، مما يؤدي إلى تغير لون الجلد إلى الأصفر البرتقالي؟",
+        options: [
+          "Mucus glands and polyps",
+          "Fat cells and connective tissue",
+          "Gallstones and bile ducts",
+          "Smooth muscle and peritoneum"
+        ],
+        correct: 1
+      },
+      {
+        id: 28,
+        source: "Lecture 1 (Digestive & Endocrine), Page 10",
+        question: "Which triad of symptoms is associated with inflammation of the colon (colitis)?",
+        questionAr: "أي ثلاثية من الأعراض ترتبط بالتهاب القولون (colitis)؟",
+        options: [
+          "Excessive peristaltic contractions, mucus production, and cramps",
+          "Bulging eyes, heat intolerance, and weight loss",
+          "Moon facies, buffalo hump, and abdominal striae",
+          "Dry skin, slow heart rate, and weight gain"
+        ],
+        correct: 0
+      },
+      {
+        id: 29,
+        source: "Lecture 1 (Digestive & Endocrine), Page 10",
+        question: "Small pouches that form on the walls of the colon and cause pain and bleeding when inflamed characterize",
+        questionAr: "الجيوب الصغيرة التي تتكون على جدران القولون وتسبب ألماً ونزيفاً عند التهابها تميز حالة:",
+        options: [
+          "Diverticulitis",
+          "Peritonitis",
+          "Hiatal hernia",
+          "Gingivitis"
+        ],
+        correct: 0
+      },
+      {
+        id: 30,
+        source: "Lecture 1 (Digestive & Endocrine), Page 11",
+        question: "An erosion or sore that forms specifically in the wall of the first section of the small intestine is called a",
+        questionAr: "يُسمى التآكل أو القرحة التي تتكون تحديداً في جدار الجزء الأول من الأمعاء الدقيقة بـ:",
+        options: [
+          "Duodenal ulcer",
+          "Gastric ulcer",
+          "Esophageal ulcer",
+          "Hiatal hernia"
+        ],
+        correct: 0
+      },
+      {
+        id: 31,
+        source: "Lecture 1 (Digestive & Endocrine), Page 11",
+        question: "Where does bacterial inflammation typically occur in gingivitis?",
+        questionAr: "أين يحدث الالتهاب البكتيري عادةً في حالة gingivitis؟",
+        options: [
+          "At the junction where the teeth meet the gums",
+          "At the opening of the diaphragm hiatus",
+          "Inside the common bile duct",
+          "Along the inner lining of the abdominopelvic cavity"
+        ],
+        correct: 0
+      },
+      {
+        id: 32,
+        source: "Lecture 1 (Digestive & Endocrine), Page 12",
+        question: "Which type of viral hepatitis is transmitted specifically via contaminated water?",
+        questionAr: "أي نوع من أنواع hepatitis الفيروسي ينتقل تحديداً عن طريق المياه الملوثة؟",
+        options: [
+          "Hepatitis A",
+          "Hepatitis B",
+          "Hepatitis C",
+          "Hepatitis E"
+        ],
+        correct: 3
+      },
+      {
+        id: 33,
+        source: "Lecture 1 (Digestive & Endocrine), Page 12",
+        question: "In the chart 'Sources of Infection for Persons with Hepatitis C', what percentage of cases is attributed to sexual transmission and blood transfusion (before screening), respectively?",
+        questionAr: "في مخطط مصادر العدوى للمصابين بمرض Hepatitis C، ما النسبة المئوية للحالات المنسوبة للانتقال الجنسي ونقل الدم (قبل الفحص) على التوالي؟",
+        options: [
+          "60% sexual and 15% transfusion",
+          "15% sexual and 10% transfusion",
+          "10% sexual and 5% transfusion",
+          "5% sexual and 60% transfusion"
+        ],
+        correct: 1
+      },
+      {
+        id: 34,
+        source: "Lecture 1 (Digestive & Endocrine), Page 13",
+        question: "In a hiatal hernia, protrusion of the stomach through the diaphragm into the thoracic cavity allows stomach fluids to back up into the esophagus, a process called",
+        questionAr: "في حالة hiatal hernia، يسمح بروز المعدة عبر الحجاب الحاجز إلى التجويف الصدري بارتجاع سوائل المعدة إلى المريء، وهي عملية تُسمى:",
+        options: [
+          "Reflux",
+          "Volvulus",
+          "Flatus",
+          "Polyposis"
+        ],
+        correct: 0
+      },
+      {
+        id: 35,
+        source: "Lecture 1 (Digestive & Endocrine), Page 13",
+        question: "Why is peritonitis considered a potentially life-threatening condition?",
+        questionAr: "لماذا تُعتبر حالة peritonitis حالة قد تهدد الحياة؟",
+        options: [
+          "It involves usually bacterial inflammation of the peritoneum lining the entire inner wall of the abdominopelvic cavity and most organs",
+          "It causes rapid twisting of the duodenum around the pancreas",
+          "It triggers acute radioactive iodine depletion in the liver",
+          "It blocks ovulation and maternal postpartum bonding"
+        ],
+        correct: 0
+      },
+      {
+        id: 36,
+        source: "Lecture 1 (Digestive & Endocrine), Page 14",
+        question: "Abnormal small masses of tissue that grow inward from the wall of a hollow organ (such as the nose, throat, large intestine, colon, or rectum) and may increase cancer risk define",
+        questionAr: "الكتل النسيجية الصغيرة غير الطبيعية التي تنمو إلى الداخل من جدار عضو مجوف (مثل الأنف أو الحلق أو الأمعاء الغليظة أو القولون أو المستقيم) وقد تزيد خطر السرطان تُعرِّف حالة:",
+        options: [
+          "Polyposis",
+          "Volvulus",
+          "Cirrhosis",
+          "Cholelithiasis"
+        ],
+        correct: 0
+      },
+      {
+        id: 37,
+        source: "Lecture 1 (Digestive & Endocrine), Page 14",
+        question: "What occurs in the digestive condition known as volvulus?",
+        questionAr: "ماذا يحدث في الحالة الهضمية المعروفة باسم volvulus؟",
+        options: [
+          "Small pouches form on the outer colon wall",
+          "The small intestine becomes twisted and forms an obstruction",
+          "Gallstones lodge inside the gallbladder neck",
+          "Stomach acid erodes the lower esophageal sphincter"
+        ],
+        correct: 1
+      },
+
+      // --- LECTURE 1: ENDOCRINE SYSTEM (Pages 15–39) ---
+      {
+        id: 38,
+        source: "Lecture 1 (Digestive & Endocrine), Page 17",
+        question: "Which endocrine word root means 'to set in motion'?",
+        questionAr: "أي جذر من جذور جهاز الغدد الصماء يعني 'يحرك' أو 'يبعث على الحركة'؟",
+        options: [
+          "HORMON",
+          "CRIN",
+          "DIPS",
+          "HIRSUT"
+        ],
+        correct: 0
+      },
+      {
+        id: 39,
+        source: "Lecture 1 (Digestive & Endocrine), Page 17",
+        question: "In the endocrine roots table, what is the English meaning of the root HIRSUT?",
+        questionAr: "في جدول جذور جهاز الغدد الصماء، ما المعنى باللغة الإنجليزية للجذر HIRSUT؟",
+        options: [
+          "Hairy",
+          "Extremity",
+          "Shield",
+          "Calcium"
+        ],
+        correct: 0
+      },
+      {
+        id: 40,
+        source: "Lecture 1 (Digestive & Endocrine), Page 17",
+        question: "Which pair of endocrine roots means 'gland' and 'adrenal gland', respectively?",
+        questionAr: "أي زوج من جذور جهاز الغدد الصماء يعني 'غدة' و 'غدة كظرية' على التوالي؟",
+        options: [
+          "ADEN and ADREN",
+          "ACR and CALC",
+          "GLYC and KET",
+          "OPHTHALM and THYR"
+        ],
+        correct: 0
+      },
+      {
+        id: 41,
+        source: "Lecture 1 (Digestive & Endocrine), Page 17",
+        question: "The endocrine word root THYR (or THYROID) literally means",
+        questionAr: "الجذر الخاص بجهاز الغدد الصماء THYR (أو THYROID) يعني حرفياً:",
+        options: [
+          "Shield, thyroid",
+          "Sweet or sugar",
+          "Ketone",
+          "Eye"
+        ],
+        correct: 0
+      },
+      {
+        id: 42,
+        source: "Lecture 1 (Digestive & Endocrine), Page 17",
+        question: "Which endocrine prefix means 'outside, away from'?",
+        questionAr: "أي بادئة من بادئات جهاز الغدد الصماء تعني 'خارج' أو 'بعيداً عن'؟",
+        options: [
+          "EX-",
+          "HYPER-",
+          "HYPO-",
+          "POLY-"
+        ],
+        correct: 0
+      },
+      {
+        id: 43,
+        source: "Lecture 1 (Digestive & Endocrine), Page 18",
+        question: "In the endocrine suffixes table, which suffix denotes 'condition of blood'?",
+        questionAr: "في جدول لواحق جهاز الغدد الصماء، أي لاحقة تدل على 'حالة في الدم'؟",
+        options: [
+          "-EMIA",
+          "-ECTOMY",
+          "-MEGALY",
+          "-ISM"
+        ],
+        correct: 0
+      },
+      {
+        id: 44,
+        source: "Lecture 1 (Digestive & Endocrine), Page 19",
+        question: "How do endocrine glands deliver their chemical secretions according to the Endocrine System diagram?",
+        questionAr: "كيف تُوصل الغدد الصماء إفرازاتها الكيميائية وفقاً لمخطط جهاز الغدد الصماء؟",
+        options: [
+          "Through exocrine ducts into the small intestine",
+          "Directly into the bloodstream",
+          "Via lymphatic vessels into the thoracic cavity",
+          "Across the peritoneal membrane into the stomach"
+        ],
+        correct: 1
+      },
+      {
+        id: 45,
+        source: "Lecture 1 (Digestive & Endocrine), Page 19",
+        question: "Which endocrine gland is illustrated at the base of the brain in 'The Endocrine System' diagram?",
+        questionAr: "أي غدة صماء موضحة عند قاعدة الدماغ في مخطط جهاز الغدد الصماء؟",
+        options: [
+          "Pituitary gland",
+          "Thymus gland",
+          "Parathyroid gland",
+          "Adrenal gland"
+        ],
+        correct: 0
+      },
+      {
+        id: 46,
+        source: "Lecture 1 (Digestive & Endocrine), Page 20",
+        question: "What is the functional definition of a hormone in the endocrine section?",
+        questionAr: "ما التعريف الوظيفي لـ hormone في قسم الغدد الصماء؟",
+        options: [
+          "A waste product of cellular metabolism that forms carbonic acid",
+          "A chemical secretion from an endocrine gland that changes cell functions and alters body activities",
+          "A digestive enzyme secreted into the duodenum to break down fats",
+          "A bacterial toxin that inflames the abdominopelvic lining"
+        ],
+        correct: 1
+      },
+      {
+        id: 47,
+        source: "Lecture 1 (Digestive & Endocrine), Page 20",
+        question: "Which regulatory relationship is highlighted in the illustration on Page 20?",
+        questionAr: "ما العلاقة التنظيمية الموضحة في الرسم التوضيحي الخاص بـ hypothalamus وباقي الغدد الصماء؟",
+        options: [
+          "The pancreas secretes thyroxine to stimulate the gallbladder",
+          "The hypothalamus secretes hormones which make other endocrine glands secrete hormones",
+          "The thymus secretes insulin to lower blood calcium",
+          "The parathyroid glands secrete ADH to prevent dehydration"
+        ],
+        correct: 1
+      },
+      {
+        id: 48,
+        source: "Lecture 1 (Digestive & Endocrine), Page 21",
+        question: "Acidosis is listed in the lecture as a symptom of which three types of disorders?",
+        questionAr: "تُدرج حالة acidosis في المحاضرة كأحد أعراض أي ثلاثة أنواع من الاضطرابات؟",
+        options: [
+          "Diabetes, respiratory, or kidney disorders",
+          "Cirrhosis, gallstones, or hepatitis",
+          "Anorexia, bulimia, or gingivitis",
+          "Goiter, cretinism, or hirsutism"
+        ],
+        correct: 0
+      },
+      {
+        id: 49,
+        source: "Lecture 1 (Digestive & Endocrine), Page 21",
+        question: "In the 'Symptoms of Acidosis' diagram, which five clinical signs are grouped under Central (nervous system)?",
+        questionAr: "في مخطط أعراض acidosis، ما العلامات السريرية الخمس المُجمَّعة تحت الجهاز العصبي المركزي (Central)؟",
+        options: [
+          "Headache, sleepiness, confusion, loss of consciousness, and coma",
+          "Arrhythmia, increased heart rate, tremors, hunger, and anxiety",
+          "Seizures, weakness, diarrhea, nausea, and vomiting",
+          "Shortness of breath, coughing, dry skin, and weight gain"
+        ],
+        correct: 0
+      },
+      {
+        id: 50,
+        source: "Lecture 1 (Digestive & Endocrine), Page 21",
+        question: "Which pair of symptoms is categorized under Muscular in the 'Symptoms of Acidosis' diagram?",
+        questionAr: "أي زوج من الأعراض يُصنف تحت الجهاز العضلي (Muscular) في مخطط أعراض acidosis؟",
+        options: [
+          "Seizures and weakness",
+          "Nausea and vomiting",
+          "Shortness of breath and coughing",
+          "Arrhythmia and increased heart rate"
+        ],
+        correct: 0
+      },
+      {
+        id: 51,
+        source: "Lecture 1 (Digestive & Endocrine), Page 22",
+        question: "Acromegaly results from excessive secretion of growth hormone from the pituitary gland during adulthood, causing enlargement of bone structures especially in the",
+        questionAr: "تنتج حالة acromegaly عن الإفراز المفرط لهرمون النمو من الغدة النخامية أثناء مرحلة البلوغ، مما يسبب تضخم البنى العظمية خاصةً في:",
+        options: [
+          "Hands and face",
+          "Ribs and sternum",
+          "Pelvis and femurs",
+          "Vertebrae and clavicles"
+        ],
+        correct: 0
+      },
+      {
+        id: 52,
+        source: "Lecture 1 (Digestive & Endocrine), Page 22",
+        question: "Abnormal outward protrusion of the eyes caused by excessive activity of the thyroid gland is termed",
+        questionAr: "يُسمى البروز غير الطبيعي للعينين إلى الخارج الناتج عن فرط نشاط الغدة الدرقية بـ:",
+        options: [
+          "Exophthalmos",
+          "Myxedema",
+          "Cretinism",
+          "Adenosis"
+        ],
+        correct: 0
+      },
+      {
+        id: 53,
+        source: "Lecture 1 (Digestive & Endocrine), Page 23",
+        question: "Which three causes are listed in the lecture for goiter (abnormal swelling or enlargement of the thyroid gland)?",
+        questionAr: "ما الأسباب الثلاثة المذكورة في المحاضرة لحالة goiter (التورم أو التضخم غير الطبيعي للغدة الدرقية)؟",
+        options: [
+          "A tumor, lack of iodine in the diet, or an infection of the gland",
+          "Excess cortisol, low-carb diet, or starvation",
+          "Ruptured ectopic pregnancy, trauma, or gallstones",
+          "Excessive insulin, alcoholism, or Vitamin B deficiency"
+        ],
+        correct: 0
+      },
+      {
+        id: 54,
+        source: "Lecture 1 (Digestive & Endocrine), Page 23",
+        question: "Hirsutism is caused by excessive production of androgen hormones from which specific endocrine structure?",
+        questionAr: "تحدث حالة hirsutism بسبب الإنتاج المفرط لهرمونات الأندروجين من أي تركيب غدي محدد؟",
+        options: [
+          "The adrenal cortex",
+          "The posterior pituitary",
+          "The pancreatic islets",
+          "The parathyroid glands"
+        ],
+        correct: 0
+      },
+      {
+        id: 55,
+        source: "Lecture 1 (Digestive & Endocrine), Page 24",
+        question: "Ketosis occurs when high levels of ketone bodies appear in the blood and urine because the body burns muscle and fat for fuel instead of carbohydrates during",
+        questionAr: "تحدث حالة ketosis عندما تظهر مستويات مرتفعة من الأجسام الكيتونية في الدم والبول لأن الجسم يحرق العضلات والدهون للحصول على الطاقة بدلاً من الكربوهيدرات أثناء:",
+        options: [
+          "Starvation, low-carb diets, and some forms of diabetes",
+          "Post-menopausal hormone replacement therapy",
+          "Acute bacterial peritonitis and reflux",
+          "Excessive parathyroid hormone secretion"
+        ],
+        correct: 0
+      },
+      {
+        id: 56,
+        source: "Lecture 1 (Digestive & Endocrine), Page 25",
+        question: "What is the general medical term for any disease of a gland?",
+        questionAr: "ما المصطلح الطبي العام لأي مرض يصيب غدة؟",
+        options: [
+          "Adenosis",
+          "Ketosis",
+          "Polyposis",
+          "Cirrhosis"
+        ],
+        correct: 0
+      },
+      {
+        id: 57,
+        source: "Lecture 1 (Digestive & Endocrine), Page 25",
+        question: "When the thyroid gland fails to produce normal levels of hormones needed for growth at birth, resulting in reduced mental development and physical growth, the condition is called",
+        questionAr: "عندما تفشل الغدة الدرقية في إنتاج المستويات الطبيعية من الهرمونات اللازمة للنمو عند الولادة، مما يؤدي إلى تأخر النمو العقلي والجسدي، تُسمى الحالة:",
+        options: [
+          "Cretinism",
+          "Pituitary gigantism",
+          "Acromegaly",
+          "Graves disease"
+        ],
+        correct: 0
+      },
+      {
+        id: 58,
+        source: "Lecture 1 (Digestive & Endocrine), Page 26",
+        question: "Diabetes insipidus is a rare disorder unrelated to blood sugar that results from the under-secretion of",
+        questionAr: "مرض diabetes insipidus هو اضطراب نادر لا علاقة له بسكر الدم وينتج عن نقص إفراز:",
+        options: [
+          "Antidiuretic hormone (ADH)",
+          "Follicle-stimulating hormone (FSH)",
+          "Parathyroid hormone (PTH)",
+          "Thyroxine"
+        ],
+        correct: 0
+      },
+      {
+        id: 59,
+        source: "Lecture 1 (Digestive & Endocrine), Page 27",
+        question: "Left unmanaged, high blood sugar levels in diabetes mellitus may result in damage to which three organs/systems (or death)?",
+        questionAr: "إذا تُرك ارتفاع سكر الدم دون علاج في حالة diabetes mellitus، فقد يؤدي إلى تلف أي ثلاثة أعضاء أو أجهزة (أو الوفاة)؟",
+        options: [
+          "Kidney, nerve, or eye damage",
+          "Gallbladder, spleen, or thymus damage",
+          "Esophagus, appendix, or colon damage",
+          "Ovary, uterus, or breast damage"
+        ],
+        correct: 0
+      },
+      {
+        id: 60,
+        source: "Lecture 1 (Digestive & Endocrine), Page 27",
+        question: "How does Type 1 diabetes mellitus differ in treatment from Type 2 diabetes mellitus according to the lecture?",
+        questionAr: "كيف يختلف علاج Type 1 diabetes mellitus عن Type 2 diabetes mellitus وفقاً للمحاضرة؟",
+        options: [
+          "Type 1 requires insulin replacement, whereas Type 2 appears during adulthood and can be controlled by diet and exercise",
+          "Type 1 is controlled by diet alone, whereas Type 2 requires radioiodine therapy",
+          "Type 1 requires thyroidectomy, whereas Type 2 requires ADH injections",
+          "Type 1 is treated with anti-inflammatory drugs, whereas Type 2 requires surgery"
+        ],
+        correct: 0
+      },
+      {
+        id: 61,
+        source: "Lecture 1 (Digestive & Endocrine), Page 28",
+        question: "Excessive cortisol secretion by the adrenal cortex (hyperadrenalism) produces Cushing Syndrome, which is characterized in the text by",
+        questionAr: "يؤدي الإفراز المفرط للكورتيزول من قشرة الغدة الكظرية (hyperadrenalism) إلى متلازمة Cushing Syndrome، والتي تتميز في النص بـ:",
+        options: [
+          "Obesity, hyperglycemia, a round face, and muscle weakness",
+          "Anemia, stomach irritability, reduced heart action, and skin color change",
+          "Slow heart rate, dry skin, low energy, and weight gain",
+          "Bulging eyes, diffuse goiter, rapid heart rate, and weight loss"
+        ],
+        correct: 0
+      },
+      {
+        id: 62,
+        source: "Lecture 1 (Digestive & Endocrine), Page 28",
+        question: "When the adrenal cortex produces too little cortisol, it causes Addison's Disease, which is characterized by",
+        questionAr: "عندما تنتج قشرة الغدة الكظرية كمية قليلة جداً من الكورتيزول، فإنها تسبب مرض Addison's Disease، والذي يتميز بـ:",
+        options: [
+          "Anemia, irritability of the stomach, reduced heart action, and skin color change",
+          "Buffalo hump, abdominal striae, moon facies, and osteoporosis",
+          "Headache, tremors, hunger, and anxiety",
+          "Excessive body hair and masculinization"
+        ],
+        correct: 0
+      },
+      {
+        id: 63,
+        source: "Lecture 1 (Digestive & Endocrine), Page 28",
+        question: "Which set of clinical features is explicitly labeled on the 'Cushing Syndrome' anatomical diagram?",
+        questionAr: "أي مجموعة من العلامات السريرية موضحة صراحةً على الرسم التشريحي لمتلازمة Cushing Syndrome؟",
+        options: [
+          "Moon facies, buffalo hump, abdominal striae, purpura, and skin ulcers (poor wound healing)",
+          "Exophthalmos, diffuse goiter, and heat intolerance",
+          "Atrophied thyroid, myxedema, and cretinism",
+          "Esophageal ulcer, gastric ulcer, and duodenal ulcer"
+        ],
+        correct: 0
+      },
+      {
+        id: 64,
+        source: "Lecture 1 (Digestive & Endocrine), Page 29",
+        question: "Which five symptoms are listed as accompanying hypoglycemia when excess insulin drives blood sugar levels too low?",
+        questionAr: "ما الأعراض الخمسة المذكورة كمصاحبة لحالة hypoglycemia عندما يخفض الإنسولين الزائد مستويات سكر الدم بشكل مفرط؟",
+        options: [
+          "Headache, weakness, tremors, hunger, and anxiety",
+          "Coughing, diarrhea, jaundice, cramps, and reflux",
+          "Bone softening, kidney stones, goiter, and dry skin",
+          "Amenorrhea, purpura, hirsutism, and obesity"
+        ],
+        correct: 0
+      },
+      {
+        id: 65,
+        source: "Lecture 1 (Digestive & Endocrine), Page 30",
+        question: "In addition to exophthalmos and diffuse goiter, which symptoms are listed in the Graves' disease illustration on Page 30?",
+        questionAr: "بالإضافة إلى exophthalmos و diffuse goiter، ما الأعراض المذكورة في الرسم التوضيحي لمرض Graves' disease؟",
+        options: [
+          "Heat intolerance and anxiety (plus rapid heart rate and weight loss)",
+          "Cold intolerance and weight gain",
+          "Anemia and reduced heart action",
+          "Bone softening and kidney damage"
+        ],
+        correct: 0
+      },
+      {
+        id: 66,
+        source: "Lecture 1 (Digestive & Endocrine), Page 31",
+        question: "A chronic, severe form of hypothyroidism characterized by slow heart rate, dry skin, low energy, and weight gain is called",
+        questionAr: "الشكل المزمن والشديد من hypothyroidism الذي يتميز ببطء معدل ضربات القلب وجفاف الجلد وانخفاض الطاقة وزيادة الوزن يُسمى:",
+        options: [
+          "Myxedema",
+          "Graves disease",
+          "Acromegaly",
+          "Ketosis"
+        ],
+        correct: 0
+      },
+      {
+        id: 67,
+        source: "Lecture 1 (Digestive & Endocrine), Page 31",
+        question: "According to the illustration on Page 31, what happens to the size of the thyroid gland in hypothyroidism?",
+        questionAr: "وفقاً للرسم التوضيحي في المحاضرة، ماذا يحدث لحجم الغدة الدرقية في حالة hypothyroidism؟",
+        options: [
+          "It can be small (atrophied thyroid) or large (goiter), depending on the cause of the disorder",
+          "It is always completely absent at birth",
+          "It always develops calcified stones in the bile duct",
+          "It always protrudes into the thoracic cavity"
+        ],
+        correct: 0
+      },
+      {
+        id: 68,
+        source: "Lecture 1 (Digestive & Endocrine), Page 32",
+        question: "Short stature resulting from a deficiency of pituitary growth hormone at birth is known as",
+        questionAr: "قِصَر القامة الناتج عن نقص هرمون النمو النخامي عند الولادة يُعرف باسم:",
+        options: [
+          "Pituitary dwarfism",
+          "Pituitary gigantism",
+          "Acromegaly",
+          "Myxedema"
+        ],
+        correct: 0
+      },
+      {
+        id: 69,
+        source: "Lecture 1 (Digestive & Endocrine), Page 33",
+        question: "Abnormally high pituitary growth hormone before adolescence causes pituitary gigantism, whereas during adulthood it results in",
+        questionAr: "يسبب الارتفاع غير الطبيعي لهرمون النمو النخامي قبل سن المراهقة حالة pituitary gigantism، بينما يؤدي أثناء مرحلة البلوغ إلى:",
+        options: [
+          "Acromegaly",
+          "Cretinism",
+          "Myxedema",
+          "Addison's disease"
+        ],
+        correct: 0
+      },
+      {
+        id: 70,
+        source: "Lecture 1 (Digestive & Endocrine), Page 34",
+        question: "What detail is specifically noted in the surgical illustration of thyroidectomy on Page 34?",
+        questionAr: "ما التفصيل المذكور تحديداً في الرسم الجراحي لعملية thyroidectomy؟",
+        options: [
+          "One lobe is removed",
+          "A urinary catheter is inserted",
+          "Gallstones are extracted",
+          "The diaphragm is sutured"
+        ],
+        correct: 0
+      },
+      {
+        id: 71,
+        source: "Lecture 1 (Digestive & Endocrine), Page 35",
+        question: "According to the 'Fasting Plasma Glucose Tolerance Test' diagram on Page 35, for how many hours prior to the test must a patient avoid food or drink?",
+        questionAr: "وفقاً لمخطط اختبار تحمل الجلوكوز الصائم (Fasting Plasma Glucose Tolerance Test)، لكم ساعة قبل الاختبار يجب على المريض الامتناع عن الطعام أو الشراب؟",
+        options: [
+          "8 to 12 hours",
+          "1 to 2 hours",
+          "24 to 36 hours",
+          "48 hours"
+        ],
+        correct: 0
+      },
+      {
+        id: 72,
+        source: "Lecture 1 (Digestive & Endocrine), Page 36",
+        question: "According to the FSH/LH ovulation diagram on Page 36, what directly triggers the pituitary gland to release LH, which in turn causes ovulation?",
+        questionAr: "وفقاً لمخطط التبويض الخاص بـ FSH و LH، ما الذي يحفز الغدة النخامية مباشرة لإفراز LH، والذي بدوره يسبب التبويض؟",
+        options: [
+          "High levels of estrogen",
+          "Low levels of thyroxine",
+          "High levels of cortisol",
+          "Low levels of calcium"
+        ],
+        correct: 0
+      },
+      {
+        id: 73,
+        source: "Lecture 1 (Digestive & Endocrine), Page 38",
+        question: "Which three curve patterns are labeled on the 'Glucose Tolerance Tests' graph across Hours 0 to 6?",
+        questionAr: "ما أنماط المنحنيات الثلاثة الموضحة على الرسم البياني لاختبارات تحمل الجلوكوز (GTT) عبر الساعات من 0 إلى 6؟",
+        options: [
+          "Normal, hypoglycemic, and 'flat curve'",
+          "Acute, chronic, and subacute",
+          "Partial, total, and radical",
+          "Primary, secondary, and tertiary"
+        ],
+        correct: 0
+      },
+
+      // --- ADDITIONAL CROSS-PAGE COVERAGE FOR LECTURE 1 (Pages 1–39) ---
+      {
+        id: 74,
+        source: "Lecture 1 (Digestive & Endocrine), Page 1",
+        question: "In medical word formation, when must you insert a combining vowel after a root word?",
+        questionAr: "في تكوين المصطلحات الطبية، متى يجب إدخال حرف ربط (combining vowel) بعد الجذر؟",
+        options: [
+          "Whenever you add a prefix before the root word",
+          "When you add a suffix that starts with a consonant OR another root word",
+          "Only when the word ends in a silent vowel",
+          "Whenever a medical term is derived from a person's name"
+        ],
+        correct: 1
+      },
+      {
+        id: 75,
+        source: "Lecture 1 (Digestive & Endocrine), Page 2",
+        question: "Which of the following is explicitly defined in the lecture as a nonconstructed medical term?",
+        questionAr: "أي مما يلي مُعرَّف صراحةً في المحاضرة كمصطلح طبي غير مركب؟",
+        options: [
+          "Flatus",
+          "Gastrodynia",
+          "Cholelithiasis",
+          "Pancreatitis"
+        ],
+        correct: 0
+      },
+      {
+        id: 76,
+        source: "Lecture 1 (Digestive & Endocrine), Page 3",
+        question: "Which digestive system prefix means 'bad, abnormal, painful, or difficult'?",
+        questionAr: "أي بادئة من بادئات الجهاز الهضمي تعني 'سيئ أو غير طبيعي أو مؤلم أو صعب'؟",
+        options: [
+          "DYS-",
+          "ENDO-",
+          "RE-",
+          "POLY-"
+        ],
+        correct: 0
+      },
+      {
+        id: 77,
+        source: "Lecture 1 (Digestive & Endocrine), Page 3",
+        question: "The digestive prefix ENDO- means",
+        questionAr: "البادئة الهضمية ENDO- تعني:",
+        options: [
+          "Within",
+          "Back",
+          "Outside",
+          "Below"
+        ],
+        correct: 0
+      },
+      {
+        id: 78,
+        source: "Lecture 1 (Digestive & Endocrine), Page 4",
+        question: "Which digestive suffix means 'to view'?",
+        questionAr: "أي لاحقة من لواحق الجهاز الهضمي تعني 'الفحص البصري' أو 'الرؤية'؟",
+        options: [
+          "-SCOPY",
+          "-RRHAPHY",
+          "-DYNIA",
+          "-ITIS"
+        ],
+        correct: 0
+      },
+      {
+        id: 79,
+        source: "Lecture 1 (Digestive & Endocrine), Page 5",
+        question: "On the Bristol Stool Chart, which two stool types represent constipation (hard, difficult-to-pass stool)?",
+        questionAr: "في مخطط بريستول للبراز (Bristol Stool Chart)، أي نوعين من البراز يمثلان الإمساك (براز صلب يصعب إخراجه)؟",
+        options: [
+          "Type 1 and Type 2",
+          "Type 3 and Type 4",
+          "Type 5 and Type 6",
+          "Type 6 and Type 7"
+        ],
+        correct: 0
+      },
+      {
+        id: 80,
+        source: "Lecture 1 (Digestive & Endocrine), Page 6",
+        question: "In the anatomical diagram accompanying Flatus on Page 6, which three lower GI structures are labeled?",
+        questionAr: "في الرسم التشريحي المصاحب لمصطلح flatus، ما التراكيب الثلاثة للجهاز الهضمي السفلي المُشار إليها؟",
+        options: [
+          "Large intestine (colon), Small intestine, and Rectum",
+          "Esophagus, Stomach, and Duodenum",
+          "Gallbladder, Liver, and Common bile duct",
+          "Pharynx, Larynx, and Trachea"
+        ],
+        correct: 0
+      },
+      {
+        id: 81,
+        source: "Lecture 1 (Digestive & Endocrine), Page 8",
+        question: "Anorexia nervosa and bulimia are classified together in Section 6 as",
+        questionAr: "تُصنف حالتا anorexia nervosa و bulimia معاً في المحاضرة على أنهما:",
+        options: [
+          "Emotional eating disorders",
+          "Bacterial intestinal infections",
+          "Autoimmune thyroid disorders",
+          "Congenital hormone deficiencies"
+        ],
+        correct: 0
+      },
+      {
+        id: 82,
+        source: "Lecture 1 (Digestive & Endocrine), Page 9",
+        question: "Besides alcoholism, which two viral infections are cited as common causes of cirrhosis?",
+        questionAr: "إلى جانب إدمان الكحول، ما العدويان الفيروسيتان المذكورتان كأسباب شائعة لحالة cirrhosis؟",
+        options: [
+          "Hepatitis B and Hepatitis C",
+          "Hepatitis A and Hepatitis E",
+          "Influenza and Pneumonia",
+          "Rubella and Varicella"
+        ],
+        correct: 0
+      },
+      {
+        id: 83,
+        source: "Lecture 1 (Digestive & Endocrine), Page 10",
+        question: "In ulcerative colitis, what clinical sign distinguishes it from simple non-bleeding colitis?",
+        questionAr: "في حالة ulcerative colitis، ما العلامة السريرية التي تميزها عن التهاب القولون البسيط غير النازف (colitis)؟",
+        options: [
+          "The colon starts to bleed",
+          "Gallstones obstruct the bile duct",
+          "The stomach herniates through the diaphragm",
+          "The small intestine twists around itself"
+        ],
+        correct: 0
+      },
+      {
+        id: 84,
+        source: "Lecture 1 (Digestive & Endocrine), Page 11",
+        question: "Which three ulcer locations are labeled in the upper gastrointestinal diagram on Page 11?",
+        questionAr: "ما مواقع القرح الثلاثة الموضحة في الرسم التوضيحي للجهاز الهضمي العلوي؟",
+        options: [
+          "Esophageal ulcer, Gastric ulcer, and Duodenal ulcer",
+          "Colonic ulcer, Rectal ulcer, and Ileal ulcer",
+          "Gingival ulcer, Lingual ulcer, and Labial ulcer",
+          "Peritoneal ulcer, Hepatic ulcer, and Biliary ulcer"
+        ],
+        correct: 0
+      },
+      {
+        id: 85,
+        source: "Lecture 1 (Digestive & Endocrine), Page 12",
+        question: "In the Hepatitis C sources of infection chart, what percentage of cases falls into the 'Unknown' and 'Other' categories, respectively?",
+        questionAr: "في مخطط مصادر العدوى بمرض Hepatitis C، ما النسبة المئوية للحالات التي تندرج تحت فئتي 'غير معروف' و'أخرى' على التوالي؟",
+        options: [
+          "10% Unknown and 5% Other",
+          "15% Unknown and 10% Other",
+          "60% Unknown and 15% Other",
+          "5% Unknown and 10% Other"
+        ],
+        correct: 0
+      },
+      {
+        id: 86,
+        source: "Lecture 1 (Digestive & Endocrine), Page 13",
+        question: "Which anatomical opening in the diaphragm allows the stomach to protrude upward in a hiatal hernia?",
+        questionAr: "ما الفتحة التشريحية في الحجاب الحاجز التي تسمح للمعدة بالبروز إلى الأعلى في حالة hiatal hernia؟",
+        options: [
+          "The hiatus",
+          "The fundus",
+          "The sella turcica",
+          "The areola"
+        ],
+        correct: 0
+      },
+      {
+        id: 87,
+        source: "Lecture 1 (Digestive & Endocrine), Page 14",
+        question: "Which hollow organs are listed on Page 14 as possible sites where polyps grow inward in polyposis?",
+        questionAr: "ما الأعضاء المجوفة المذكورة كمواقع محتملة تنمو فيها السلائل إلى الداخل في حالة polyposis؟",
+        options: [
+          "Nose, throat, large intestine, colon, or rectum",
+          "Heart, lungs, kidneys, or urinary bladder",
+          "Thyroid, parathyroid, thymus, or adrenal gland",
+          "Ovaries, fallopian tubes, or mammary alveoli"
+        ],
+        correct: 0
+      },
+      {
+        id: 88,
+        source: "Lecture 1 (Digestive & Endocrine), Page 17",
+        question: "Which endocrine word root refers to the eye?",
+        questionAr: "أي جذر من جذور جهاز الغدد الصماء يشير إلى العين؟",
+        options: [
+          "OPHTHALM",
+          "PANCREAT",
+          "CALC",
+          "ACR"
+        ],
+        correct: 0
+      },
+      {
+        id: 89,
+        source: "Lecture 1 (Digestive & Endocrine), Page 17",
+        question: "Which pair of endocrine prefixes represents opposite meanings ('excessive/above' vs 'deficient/below')?",
+        questionAr: "أي زوج من بادئات جهاز الغدد الصماء يمثل معنيين متضادين ('مفرط/فوق' مقابل 'ناقص/تحت')؟",
+        options: [
+          "HYPER- and HYPO-",
+          "EX- and POLY-",
+          "ENDO- and RE-",
+          "DYS- and POLY-"
+        ],
+        correct: 0
+      },
+      {
+        id: 90,
+        source: "Lecture 1 (Digestive & Endocrine), Page 18",
+        question: "Which three endocrine suffixes all share the English meaning 'condition of'?",
+        questionAr: "أي ثلاث لواحق من لواحق جهاز الغدد الصماء تشترك جميعها في المعنى الإنجليزي 'حالة من'؟",
+        options: [
+          "-IA, -ISM, and -OSIS",
+          "-ECTOMY, -ITIS, and -MEGALY",
+          "-EMIA, -TOMY, and -STOMY",
+          "-RRHAPHY, -SCOPY, and -DYNIA"
+        ],
+        correct: 0
+      },
+      {
+        id: 91,
+        source: "Lecture 1 (Digestive & Endocrine), Page 19",
+        question: "Which body system works closely with the endocrine system to regulate body activities?",
+        questionAr: "أي جهاز من أجهزة الجسم يعمل بشكل وثيق مع جهاز الغدد الصماء لتنظيم أنشطة الجسم؟",
+        options: [
+          "The nervous system",
+          "The integumentary system",
+          "The skeletal system",
+          "The respiratory system"
+        ],
+        correct: 0
+      },
+      {
+        id: 92,
+        source: "Lecture 1 (Digestive & Endocrine), Page 21",
+        question: "In the 'Symptoms of Acidosis' diagram, which symptoms are paired under Gastric and Intestinal, respectively?",
+        questionAr: "في مخطط أعراض acidosis، ما الأعراض المقترنة تحت الجهاز المعدي (Gastric) والمعوي (Intestinal) على التوالي؟",
+        options: [
+          "Gastric: Nausea and vomiting; Intestinal: Diarrhea",
+          "Gastric: Diarrhea; Intestinal: Coughing",
+          "Gastric: Seizures; Intestinal: Headache",
+          "Gastric: Arrhythmia; Intestinal: Coma"
+        ],
+        correct: 0
+      },
+      {
+        id: 93,
+        source: "Lecture 1 (Digestive & Endocrine), Page 23",
+        question: "When hirsutism occurs in women due to excess adrenal androgens, what additional physical change may accompany excessive body hair?",
+        questionAr: "عندما تحدث حالة hirsutism لدى النساء بسبب زيادة أندروجينات الغدة الكظرية، ما التغير الجسدي الإضافي الذي قد يصاحب نمو الشعر الزائد في الجسم؟",
+        options: [
+          "Muscle and bone growth resulting in masculinization",
+          "Atrophy of the thyroid gland and weight gain",
+          "Softening of the bones and kidney stones",
+          "Severe hypoglycemia and tremors"
+        ],
+        correct: 0
+      },
+      {
+        id: 94,
+        source: "Lecture 1 (Digestive & Endocrine), Page 24",
+        question: "Which two terms are classified as 'nonconstructed' in Section 11 (Endocrine system: terms, signs & symptoms)?",
+        questionAr: "أي مصطلحين يُصنفان كمصطلحات غير مركبة في قسم مصطلحات وعلامات وأعراض جهاز الغدد الصماء؟",
+        options: [
+          "Goiter and Hirsutism",
+          "Acromegaly and Polydipsia",
+          "Acidosis and Ketosis",
+          "Exophthalmos and Adenosis"
+        ],
+        correct: 0
+      },
+      {
+        id: 95,
+        source: "Lecture 1 (Digestive & Endocrine), Page 28",
+        question: "Which hormone is overproduced by the adrenal cortex in Cushing Syndrome and underproduced in Addison's Disease?",
+        questionAr: "ما الهرمون الذي يُفرز بكمية زائدة من قشرة الغدة الكظرية في متلازمة Cushing Syndrome وبكمية قليلة جداً في مرض Addison's Disease؟",
+        options: [
+          "Cortisol",
+          "Insulin",
+          "Thyroxine",
+          "Antidiuretic hormone (ADH)"
+        ],
+        correct: 0
+      },
+      {
+        id: 96,
+        source: "Lecture 1 (Digestive & Endocrine), Page 28",
+        question: "Which structural brain-base finding and cardiovascular complication are labeled on the 'Cushing Syndrome' diagram?",
+        questionAr: "ما النتيجة البنيوية عند قاعدة الدماغ والمضاعفة القلبية الوعائية الموضحتان على مخطط متلازمة Cushing Syndrome؟",
+        options: [
+          "Enlarged sella turcica and Cardiac hypertrophy (hypertension)",
+          "Atrophied pituitary and Bradycardia",
+          "Cerebral aneurysm and Hypotension",
+          "Hydrocephalus and Pericarditis"
+        ],
+        correct: 0
+      },
+      {
+        id: 97,
+        source: "Lecture 1 (Digestive & Endocrine), Page 29",
+        question: "Which endocrine condition is explicitly described in the lecture as 'the opposite of Type 2 diabetes mellitus'?",
+        questionAr: "أي حالة من حالات الغدد الصماء تُوصف صراحةً في المحاضرة بأنها عكس مرض Type 2 diabetes mellitus؟",
+        options: [
+          "Hypoglycemia",
+          "Hypercalcemia",
+          "Diabetes insipidus",
+          "Ketosis"
+        ],
+        correct: 0
+      },
+      {
+        id: 98,
+        source: "Lecture 1 (Digestive & Endocrine), Page 32",
+        question: "Why can acute pancreatitis lead to hyperglycemia?",
+        questionAr: "لماذا يمكن أن يؤدي التهاب البنكرياس الحاد (pancreatitis) إلى ارتفاع سكر الدم؟",
+        options: [
+          "Inflammation of the pancreas results in deficient production of insulin",
+          "The inflamed pancreas secretes excess cortisol",
+          "Pancreatitis stimulates excess parathyroid hormone",
+          "The pancreas converts glycogen into thyroxine"
+        ],
+        correct: 0
+      },
+      {
+        id: 99,
+        source: "Lecture 1 (Digestive & Endocrine), Page 34",
+        question: "What is the purpose of a Thyroxine Test?",
+        questionAr: "ما الغرض من إجراء فحص Thyroxine Test؟",
+        options: [
+          "To measure blood levels of thyroxine, a thyroid hormone that regulates glucose metabolism and cell division",
+          "To measure fasting blood glucose after a 12-hour fast",
+          "To detect ketone bodies in the urine during starvation",
+          "To measure pituitary LH surges prior to ovulation"
+        ],
+        correct: 0
+      },
+      {
+        id: 100,
+        source: "Lecture 1 (Digestive & Endocrine), Page 35",
+        question: "How can non-fasting blood glucose measurements be performed according to the FBS section on Page 35?",
+        questionAr: "كيف يمكن إجراء قياسات سكر الدم غير الصائمة وفقاً لقسم FBS في المحاضرة؟",
+        options: [
+          "Self-administered with a glucose meter",
+          "Only via intravenous radioiodine scan",
+          "Through endoscopic biopsy of the duodenum",
+          "By measuring urinary ketone concentration"
+        ],
+        correct: 0
+      },
+
+      // --- LECTURE 2: FEMALE REPRODUCTIVE SYSTEM (Pages 1–6) ---
+      {
+        id: 101,
+        source: "Lecture 2 (Female Reproductive System), Page 1",
+        question: "Which complete list of organs comprises the female reproductive system in Chapter 9?",
+        questionAr: "ما القائمة الكاملة للأعضاء التي يتكون منها الجهاز التناسلي الأنثوي؟",
+        options: [
+          "Ovaries, fallopian tubes, uterus, vagina, vulva, mammary glands, and breasts",
+          "Ovaries, testes, prostate, uterus, and urinary bladder",
+          "Uterus, cervix, kidneys, ureters, and adrenal glands",
+          "Fallopian tubes, pancreas, thyroid, and mammary lobes"
+        ],
+        correct: 0
+      },
+      {
+        id: 102,
+        source: "Lecture 2 (Female Reproductive System), Page 1",
+        question: "Which female reproductive structures produce ova (gametes) and female sex hormones?",
+        questionAr: "أي تراكيب في الجهاز التناسلي الأنثوي تنتج البويضات (الأمشاج) والهرمونات الجنسية الأنثوية؟",
+        options: [
+          "Ovaries",
+          "Fallopian tubes",
+          "Cervix and vagina",
+          "Mammary glands"
+        ],
+        correct: 0
+      },
+      {
+        id: 103,
+        source: "Lecture 2 (Female Reproductive System), Page 1",
+        question: "What are the two primary functions of the fallopian tubes listed in Section 1?",
+        questionAr: "ما الوظيفتان الأساسيتان لقناتي فالوب (fallopian tubes) المذكورتان في المحاضرة؟",
+        options: [
+          "Transport ova from the ovaries to the uterus and serve as the site of fertilization",
+          "House the developing fetus and produce breast milk",
+          "Serve as the birth canal and form external genital structures",
+          "Secrete FSH and LH to trigger ovulation"
+        ],
+        correct: 0
+      },
+      {
+        id: 104,
+        source: "Lecture 2 (Female Reproductive System), Page 1",
+        question: "Which structures house and nourish the developing fetus during pregnancy?",
+        questionAr: "ما التراكيب التي تأوي الجنين النامي وتغذيه أثناء فترة الحمل؟",
+        options: [
+          "Uterus and cervix",
+          "Vagina and vulva",
+          "Ovaries and fimbriae",
+          "Mammary alveoli and areola"
+        ],
+        correct: 0
+      },
+      {
+        id: 105,
+        source: "Lecture 2 (Female Reproductive System), Page 1",
+        question: "In the anatomical overview, what are the respective roles of the vagina and the vulva?",
+        questionAr: "في النظرة التشريحية العامة، ما الدور لكل من المهبل والفرج على التوالي؟",
+        options: [
+          "Vagina is the birth canal; vulva comprises the external genital structures",
+          "Vagina produces ova; vulva transports sperm",
+          "Vagina secretes milk; vulva nourishes the fetus",
+          "Vagina is the uterine muscle; vulva is the uterine lining"
+        ],
+        correct: 0
+      },
+      {
+        id: 106,
+        source: "Lecture 2 (Female Reproductive System), Page 1",
+        question: "In the 'Mammary Gland & Breast Structure' diagram on Page 1, which muscle lies directly behind the breast?",
+        questionAr: "في مخطط الغدة الثديية وبنية الثدي، أي عضلة تقع مباشرة خلف الثدي؟",
+        options: [
+          "Pectoralis major muscle",
+          "Diaphragm muscle",
+          "Myometrium",
+          "Myosalpinx"
+        ],
+        correct: 0
+      },
+      {
+        id: 107,
+        source: "Lecture 2 (Female Reproductive System), Page 1",
+        question: "Which combining forms in the Chapter 9 table both mean 'uterus'?",
+        questionAr: "أي صيغتي جمع (combining forms) في الجدول تعنيان معاً 'الرحم'؟",
+        options: [
+          "Hyster/o and metr/o",
+          "Salping/o and oophor/o",
+          "Mamm/o and mast/o",
+          "Colp/o and gynec/o"
+        ],
+        correct: 0
+      },
+      {
+        id: 108,
+        source: "Lecture 2 (Female Reproductive System), Page 1",
+        question: "Which combining form refers to the fallopian (uterine) tube?",
+        questionAr: "أي صيغة جمع (combining form) تشير إلى قناة فالوب (الأنبوب الرحمي)؟",
+        options: [
+          "Salping/o",
+          "Oophor/o",
+          "Colp/o",
+          "Nat/o"
+        ],
+        correct: 0
+      },
+      {
+        id: 109,
+        source: "Lecture 2 (Female Reproductive System), Page 1",
+        question: "The combining forms Oophor/o and Colp/o refer to which two anatomical structures, respectively?",
+        questionAr: "تشير صيغتا الجمع Oophor/o و Colp/o إلى أي تركيبين تشريحيين على التوالي؟",
+        options: [
+          "Ovary and vagina",
+          "Uterus and breast",
+          "Woman and birth",
+          "Menstruation and cervix"
+        ],
+        correct: 0
+      },
+      {
+        id: 110,
+        source: "Lecture 2 (Female Reproductive System), Page 2",
+        question: "In the Chapter 9 word components table, what do the combining forms Men/o and Nat/o mean, respectively?",
+        questionAr: "في جدول مكونات الكلمات الطبية، ماذا تعني صيغتا الجمع Men/o و Nat/o على التوالي؟",
+        options: [
+          "Menstruation (menses) and birth",
+          "Breast and female",
+          "Ovary and fallopian tube",
+          "Uterus and vagina"
+        ],
+        correct: 0
+      },
+      {
+        id: 111,
+        source: "Lecture 2 (Female Reproductive System), Page 2",
+        question: "Endometritis is inflammation of the inner lining of the uterus (endometrium) that commonly occurs due to infection following",
+        questionAr: "حالة endometritis هي التهاب البطانة الداخلية للرحم، وتحدث عادةً بسبب عدوى تلي:",
+        options: [
+          "Childbirth, miscarriage, or some surgeries",
+          "Dietary iodine deficiency or starvation",
+          "Bacterial plaque at the gumline",
+          "Ruptured gallstones in the bile duct"
+        ],
+        correct: 0
+      },
+      {
+        id: 112,
+        source: "Lecture 2 (Female Reproductive System), Page 2",
+        question: "How does a total hysterectomy differ from a radical hysterectomy according to Page 2?",
+        questionAr: "كيف تختلف عملية total hysterectomy عن عملية radical hysterectomy وفقاً للمحاضرة؟",
+        options: [
+          "Total hysterectomy removes the uterus and cervix, whereas radical hysterectomy also removes ovaries, tubes, lymph nodes, and upper vagina",
+          "Total hysterectomy removes only one ovary, whereas radical hysterectomy removes the breast",
+          "Total hysterectomy repairs a vaginal tear, whereas radical hysterectomy inspects the cervix",
+          "Total hysterectomy removes only a fibroid tumor, whereas radical hysterectomy removes the endometrium"
+        ],
+        correct: 0
+      },
+      {
+        id: 113,
+        source: "Lecture 2 (Female Reproductive System), Page 2",
+        question: "Which three severe conditions are listed as indications for performing a hysterectomy?",
+        questionAr: "ما الحالات الشديدة الثلاث المذكورة كدواعٍ لإجراء عملية hysterectomy؟",
+        options: [
+          "Cancer, large fibroids, or heavy bleeding",
+          "Gingivitis, reflux, or diverticulitis",
+          "Cretinism, goiter, or myxedema",
+          "Hypoglycemia, ketosis, or acidosis"
+        ],
+        correct: 0
+      },
+      {
+        id: 114,
+        source: "Lecture 2 (Female Reproductive System), Page 2",
+        question: "What serious reproductive complication can result if salpingitis (bacterial inflammation of the fallopian tubes) is not treated properly?",
+        questionAr: "ما المضاعفة الإنجابية الخطيرة التي قد تنتج إذا لم تُعالج حالة salpingitis (الالتهاب البكتيري لقناتي فالوب) بشكل صحيح؟",
+        options: [
+          "Infertility",
+          "Acromegaly",
+          "Cirrhosis",
+          "Diabetes insipidus"
+        ],
+        correct: 0
+      },
+      {
+        id: 115,
+        source: "Lecture 2 (Female Reproductive System), Page 2",
+        question: "Accumulation of blood in the fallopian tube, often due to a ruptured ectopic pregnancy or injury to the tube, is termed",
+        questionAr: "يُسمى تجمع الدم في قناة فالوب، والذي يحدث غالباً بسبب تمزق الحمل خارج الرحم أو إصابة القناة، بـ:",
+        options: [
+          "Hematosalpinx",
+          "Salpingitis",
+          "Endometritis",
+          "Menorrhagia"
+        ],
+        correct: 0
+      },
+      {
+        id: 116,
+        source: "Lecture 2 (Female Reproductive System), Page 2",
+        question: "Which anatomical structures are labeled in the cross-sectional 'Hematosalpinx' diagram on Page 2?",
+        questionAr: "ما التراكيب التشريحية الموضحة في الرسم المقطعي العرضي لحالة hematosalpinx؟",
+        options: [
+          "Distended Fallopian Tube, Serosa, Mesosalpinx, Accumulated Blood, and Thinned Muscular Wall (Myosalpinx)",
+          "Mammary lobe, Lactiferous duct, Areola, and Nipple",
+          "Urinary Bladder, Symphysis, Perineal Body, and Fascial Layer",
+          "Pituitary gland, Thyroid gland, Thymus gland, and Pancreas"
+        ],
+        correct: 0
+      },
+      {
+        id: 117,
+        source: "Lecture 2 (Female Reproductive System), Page 3",
+        question: "Colporrhaphy is the surgical repair of a tear or weakness in the vaginal wall performed to correct",
+        questionAr: "عملية colporrhaphy هي الإصلاح الجراحي لتمزق أو ضعف في جدار المهبل وتُجرى لتصحيح:",
+        options: [
+          "Vaginal prolapse or birth-related tears",
+          "Ovarian cysts or ectopic pregnancy",
+          "Breast tumors or blocked milk ducts",
+          "Heavy menstrual bleeding or fibroids"
+        ],
+        correct: 0
+      },
+      {
+        id: 118,
+        source: "Lecture 2 (Female Reproductive System), Page 3",
+        question: "When is colposcopy (examination of the vagina and cervix using a special magnifying scope) most commonly performed?",
+        questionAr: "متى يُجرى فحص colposcopy (فحص المهبل وعنق الرحم باستخدام منظار مكبر خاص) في أغلب الأحيان؟",
+        options: [
+          "After an abnormal Pap smear result",
+          "After a 12-hour fasting blood glucose test",
+          "Before radioiodine therapy for thyroid tumors",
+          "During a routine glucose tolerance test"
+        ],
+        correct: 0
+      },
+      {
+        id: 119,
+        source: "Lecture 2 (Female Reproductive System), Page 3",
+        question: "What hormonal consequence occurs if both ovaries are surgically removed during a bilateral oophorectomy?",
+        questionAr: "ما النتيجة الهرمونية التي تحدث إذا تم استئصال كلا المبيضين جراحياً أثناء عملية bilateral oophorectomy؟",
+        options: [
+          "Early menopause",
+          "Pituitary gigantism",
+          "Hyperthyroidism",
+          "Cushing syndrome"
+        ],
+        correct: 0
+      },
+      {
+        id: 120,
+        source: "Lecture 2 (Female Reproductive System), Page 3",
+        question: "What is the combined surgical removal of the uterus, uterine tubes, and ovaries termed?",
+        questionAr: "ما المصطلح الذي يُطلق على الاستئصال الجراحي المشترك للرحم وقناتي الرحم والمبيضين؟",
+        options: [
+          "Hysterosalpingo-oophorectomy",
+          "Bilateral salpingo-oophorectomy",
+          "Colporrhaphy",
+          "Total mastectomy"
+        ],
+        correct: 0
+      },
+      {
+        id: 121,
+        source: "Lecture 2 (Female Reproductive System), Page 3",
+        question: "Oophoritis (inflammation of the ovary) is often associated with which two clinical symptoms?",
+        questionAr: "ترتبط حالة oophoritis (التهاب المبيض) غالباً بأي عرضين سريريين؟",
+        options: [
+          "Severe pelvic pain and fever",
+          "Bulging eyes and weight loss",
+          "Dry skin and slow heart rate",
+          "Excessive thirst and frequent urination"
+        ],
+        correct: 0
+      },
+      {
+        id: 122,
+        source: "Lecture 2 (Female Reproductive System), Page 3",
+        question: "How does primary dysmenorrhea differ from secondary dysmenorrhea in etiology?",
+        questionAr: "كيف تختلف حالة primary dysmenorrhea عن حالة secondary dysmenorrhea من حيث السبب؟",
+        options: [
+          "Primary dysmenorrhea is due to strong uterine contractions from prostaglandins, whereas secondary dysmenorrhea is due to conditions like endometriosis or fibroids",
+          "Primary dysmenorrhea is scanty menstrual flow, whereas secondary dysmenorrhea is post-menopausal bleeding",
+          "Primary dysmenorrhea occurs only after childbirth, whereas secondary dysmenorrhea occurs before puberty",
+          "Primary dysmenorrhea is caused by bacteria, whereas secondary dysmenorrhea is caused by iodine deficiency"
+        ],
+        correct: 0
+      },
+      {
+        id: 123,
+        source: "Lecture 2 (Female Reproductive System), Page 4",
+        question: "How are menorrhagia and oligomenorrhea contrasted on Page 4?",
+        questionAr: "كيف تتم المقارنة بين حالتي menorrhagia و oligomenorrhea في المحاضرة؟",
+        options: [
+          "Menorrhagia is excessive (abnormally heavy) menstrual bleeding, whereas oligomenorrhea is scanty, less than normal menstrual flow",
+          "Menorrhagia is painful menstruation, whereas oligomenorrhea is absence of ovulation",
+          "Menorrhagia is inflammation of the uterus, whereas oligomenorrhea is inflammation of the ovary",
+          "Menorrhagia is prenatal care, whereas oligomenorrhea is postpartum care"
+        ],
+        correct: 0
+      },
+      {
+        id: 124,
+        source: "Lecture 2 (Female Reproductive System), Page 4",
+        question: "What diagnostic imaging modality is a mammogram, and what is its primary clinical purpose?",
+        questionAr: "ما نوع التصوير التشخيصي الذي يمثله فحص mammogram، وما غرضه السريري الأساسي؟",
+        options: [
+          "An X-ray of the breast used to detect breast cancer",
+          "An ultrasound of the ovaries used to detect ectopic pregnancy",
+          "A magnifying scope used to inspect the cervix after a Pap smear",
+          "A radioactive iodine scan used to detect thyroid tumors"
+        ],
+        correct: 0
+      },
+      {
+        id: 125,
+        source: "Lecture 2 (Female Reproductive System), Page 4",
+        question: "In the mastectomy diagram on Page 4, what is the surgical distinction between a partial mastectomy (lumpectomy) and a total mastectomy?",
+        questionAr: "في مخطط عملية mastectomy، ما الفرق الجراحي بين الاستئصال الجزئي (lumpectomy) والاستئصال الكلي للثدي؟",
+        options: [
+          "Partial mastectomy removes only the tumor, whereas total mastectomy removes the entire breast",
+          "Partial mastectomy removes the cervix, whereas total mastectomy removes the uterus and ovaries",
+          "Partial mastectomy removes one fallopian tube, whereas total mastectomy removes both tubes",
+          "Partial mastectomy is an incision into the breast, whereas total mastectomy is suturing of a tear"
+        ],
+        correct: 0
+      },
+      {
+        id: 126,
+        source: "Lecture 2 (Female Reproductive System), Page 4",
+        question: "What is the scope of the medical specialty known as gynecology?",
+        questionAr: "ما نطاق التخصص الطبي المعروف باسم gynecology؟",
+        options: [
+          "The medical practice dealing with the health of the female reproductive system, from menstrual disorders to female reproductive cancers",
+          "The surgical specialty focused exclusively on male endocrine glands",
+          "The diagnostic specialty measuring blood glucose and ketone levels",
+          "The gastrointestinal specialty treating liver cirrhosis and gallstones"
+        ],
+        correct: 0
+      },
+      {
+        id: 127,
+        source: "Lecture 2 (Female Reproductive System), Page 4",
+        question: "Antenatal care refers to healthcare provided during which period?",
+        questionAr: "تشير رعاية antenatal إلى الرعاية الصحية المقدمة خلال أي فترة؟",
+        options: [
+          "Before birth (before labor), including regular prenatal check-ups for mother and fetus",
+          "After birth, monitoring postpartum recovery and newborn stability",
+          "After menopause, providing synthetic hormone replacement",
+          "Prior to puberty, preventing pituitary gigantism"
+        ],
+        correct: 0
+      },
+      {
+        id: 128,
+        source: "Lecture 2 (Female Reproductive System), Page 4",
+        question: "In the 'Postnatal Care' diagram on Page 4, which clinical assessment is specified under Maternal Postpartum Care?",
+        questionAr: "في مخطط رعاية postnatal، ما التقييم السريري المحدد تحت رعاية الأم بعد الولادة؟",
+        options: [
+          "Assessment of uterine fundus and bleeding (alongside emotional support and education)",
+          "Fasting plasma glucose tolerance testing",
+          "Colposcopic examination of the cervix",
+          "Radioactive iodine uptake measurement"
+        ],
+        correct: 0
+      },
+      {
+        id: 129,
+        source: "Lecture 2 (Female Reproductive System), Page 1",
+        question: "Which reproductive structures are responsible for lactation and nourishment during infancy?",
+        questionAr: "ما التراكيب التناسلية المسؤولة عن الرضاعة والتغذية خلال مرحلة الرضاعة؟",
+        options: [
+          "Mammary glands and breasts",
+          "Ovaries and fallopian tubes",
+          "Uterus and cervix",
+          "Vagina and labia"
+        ],
+        correct: 0
+      },
+      {
+        id: 130,
+        source: "Lecture 2 (Female Reproductive System), Page 1",
+        question: "In the 'Female Reproductive Organs' diagram on Page 1, which muscular layer of the uterus is specifically labeled?",
+        questionAr: "في مخطط أعضاء الجهاز التناسلي الأنثوي، ما الطبقة العضلية للرحم المُشار إليها تحديداً؟",
+        options: [
+          "Myometrium",
+          "Endometrium",
+          "Peritoneum",
+          "Myosalpinx"
+        ],
+        correct: 0
+      },
+      {
+        id: 131,
+        source: "Lecture 2 (Female Reproductive System), Page 1",
+        question: "Which ductal and glandular structures are labeled inside the breast on the Page 1 diagram?",
+        questionAr: "ما التراكيب القنوية والغدية المُشار إليها داخل الثدي في الرسم التوضيحي؟",
+        options: [
+          "Mammary lobe, mammary alveoli, lactiferous duct, and mammary duct",
+          "Common bile duct, hepatic duct, and pancreatic duct",
+          "Ureter, urethra, and urinary bladder",
+          "Esophagus, hiatus, and duodenum"
+        ],
+        correct: 0
+      },
+      {
+        id: 132,
+        source: "Lecture 2 (Female Reproductive System), Page 2",
+        question: "Which pair of combining forms in Chapter 9 both mean 'breast'?",
+        questionAr: "أي زوج من صيغ الجمع (combining forms) في الجدول يعني كلاهما 'الثدي'؟",
+        options: [
+          "Mamm/o and mast/o",
+          "Hyster/o and metr/o",
+          "Salping/o and colp/o",
+          "Oophor/o and gynec/o"
+        ],
+        correct: 0
+      },
+      {
+        id: 133,
+        source: "Lecture 2 (Female Reproductive System), Page 3",
+        question: "Which anatomical structures are labeled in the 'Colporrhaphy (Vaginal Repair)' diagram on Page 3?",
+        questionAr: "ما التراكيب التشريحية المُشار إليها في مخطط عملية colporrhaphy؟",
+        options: [
+          "Urinary Bladder, Symphysis, Perineal Body, Suture Layer, and Fascial Layer",
+          "Distended Fallopian Tube, Serosa, and Mesosalpinx",
+          "Normal Ovary, Inflamed Ovary, and Fundus",
+          "Nipple, Areola, and Pectoralis major muscle"
+        ],
+        correct: 0
+      },
+      {
+        id: 134,
+        source: "Lecture 2 (Female Reproductive System), Page 3",
+        question: "What does the abbreviation BSO stand for in the oophorectomy diagram on Page 3?",
+        questionAr: "إلى ماذا يشير الاختصار BSO في المخطط التوضيحي لعملية oophorectomy؟",
+        options: [
+          "Bilateral Salpingo-oophorectomy (removal of both ovaries and fallopian tubes)",
+          "Basal Systemic Ovulation",
+          "Benign Submucosal Oophoritis",
+          "Biopsy of Squamous Ovary"
+        ],
+        correct: 0
+      },
+      {
+        id: 135,
+        source: "Lecture 2 (Female Reproductive System), Page 3",
+        question: "Which medications or therapies are listed on Page 3 for treating dysmenorrhea?",
+        questionAr: "ما الأدوية أو العلاجات المذكورة لعلاج حالة dysmenorrhea؟",
+        options: [
+          "Anti-inflammatory drugs or hormones",
+          "Radioactive iodine or insulin",
+          "Dietary fiber or laxatives",
+          "Antibiotics or antacids"
+        ],
+        correct: 0
+      },
+      {
+        id: 136,
+        source: "Lecture 2 (Female Reproductive System), Page 4",
+        question: "In the 'Postnatal Care' diagram on Page 4, which two elements are listed under Neonatal Care?",
+        questionAr: "في مخطط رعاية postnatal، ما العنصران المدرجان تحت رعاية حديثي الولادة؟",
+        options: [
+          "Assessment of newborn health and stability, and Bonding and Responsive Parenting",
+          "Assessment of uterine fundus and bleeding, and Pap smear screening",
+          "Fasting blood glucose measurement and thyroid palpation",
+          "Lumpectomy margin check and hormone replacement"
+        ],
+        correct: 0
+      },
+      {
+        id: 137,
+        source: "Lecture 2 (Female Reproductive System), Page 5",
+        question: "Which medical term specifically describes the presence of blood inside a uterine (fallopian) tube?",
+        questionAr: "أي مصطلح طبي يصف تحديداً وجود دم داخل قناة فالوب (الأنبوب الرحمي)؟",
+        options: [
+          "Hematosalpinx",
+          "Endometritis",
+          "Oophoritis",
+          "Colposcopy"
+        ],
+        correct: 0
+      },
+      {
+        id: 138,
+        source: "Lecture 2 (Female Reproductive System), Page 5",
+        question: "Which medical term refers to scanty, less than normal menstrual flow?",
+        questionAr: "أي مصطلح طبي يشير إلى تدفق الطمث القليل أو الأقل من الطبيعي؟",
+        options: [
+          "Oligomenorrhea",
+          "Menorrhagia",
+          "Dysmenorrhea",
+          "Endometritis"
+        ],
+        correct: 0
+      },
+      {
+        id: 139,
+        source: "Lecture 2 (Female Reproductive System), Page 6",
+        question: "Antenatal care is defined as medical care given to women during which stage?",
+        questionAr: "تُعرَّف رعاية antenatal بأنها الرعاية الطبية المقدمة للنساء خلال أي مرحلة؟",
+        options: [
+          "Before labor (before birth / during pregnancy)",
+          "After labor (postpartum)",
+          "After menopause",
+          "During infancy"
+        ],
+        correct: 0
+      },
+      {
+        id: 140,
+        source: "Lecture 2 (Female Reproductive System), Page 6",
+        question: "Anatomically, the fallopian tube belongs to which body system?",
+        questionAr: "تشريحياً، تنتمي قناة فالوب (fallopian tube) إلى أي جهاز من أجهزة الجسم؟",
+        options: [
+          "Female genital (reproductive) system",
+          "Digestive system",
+          "Endocrine system",
+          "Musculoskeletal system"
+        ],
+        correct: 0
+      }
+    ];
+
+    /* =========================================================================
+       2. PART 2: COMPLETE THE TABLE (40 MEDICAL WORD ANALYSIS ITEMS)
+          Write the prefix, root or combining form, suffix and meaning.
+          Use a dash if absent.
+       ========================================================================= */
+    const wordAnalysisData = [
+      // --- Medical Word Formation & Digestive System (1–15) ---
+      {
+        id: 1,
+        term: "Microscopic",
+        source: "Lecture 1, Page 1 & 15",
+        prefix: "micro-",
+        root: "scop",
+        suffix: "-ic",
+        meaning: "Pertaining to a viewing instrument for small objects",
+        acceptPrefix: ["micro-", "micro"],
+        acceptRoot: ["scop", "scop/o"],
+        acceptSuffix: ["-ic", "ic"],
+        meaningKeywords: ["pertaining", "viewing", "instrument", "small"],
+        explanation: "Prefix: micro- (small) | Root: scop (viewing instrument) | Suffix: -ic (pertaining to) | Meaning: Pertaining to a viewing instrument for small objects."
+      },
+      {
+        id: 2,
+        term: "Hemophilia",
+        source: "Lecture 1, Page 1 & 15",
+        prefix: "-",
+        root: "hem/o",
+        suffix: "-philia",
+        meaning: "Love of blood",
+        acceptPrefix: ["-"],
+        acceptRoot: ["hem/o", "hemo", "hem"],
+        acceptSuffix: ["-philia", "philia"],
+        meaningKeywords: ["love", "blood"],
+        explanation: "Prefix: - | Combining form: hem/o (blood) | Suffix: -philia (love of) | Meaning: Love of blood."
+      },
+      {
+        id: 3,
+        term: "Dyspepsia",
+        source: "Lecture 1, Page 3, 4 & 6",
+        prefix: "dys-",
+        root: "peps",
+        suffix: "-ia",
+        meaning: "Bad, painful, or difficult digestion (indigestion)",
+        acceptPrefix: ["dys-", "dys"],
+        acceptRoot: ["peps", "pept", "peps/o"],
+        acceptSuffix: ["-ia", "ia"],
+        meaningKeywords: ["bad", "painful", "difficult", "digestion", "indigestion"],
+        explanation: "Prefix: dys- (bad/painful/difficult) | Root: peps (digestion) | Suffix: -ia (condition of) | Meaning: Bad, painful, or difficult digestion (indigestion)."
+      },
+      {
+        id: 4,
+        term: "Gastrodynia",
+        source: "Lecture 1, Page 3, 4 & 7",
+        prefix: "-",
+        root: "gastr/o",
+        suffix: "-dynia",
+        meaning: "Stomach pain or stomach ache",
+        acceptPrefix: ["-"],
+        acceptRoot: ["gastr/o", "gastro", "gastr"],
+        acceptSuffix: ["-dynia", "dynia"],
+        meaningKeywords: ["stomach", "pain", "ache"],
+        explanation: "Prefix: - | Combining form: gastr/o (stomach) | Suffix: -dynia (pain) | Meaning: Stomach pain or stomach ache."
+      },
+      {
+        id: 5,
+        term: "Gastralgia",
+        source: "Lecture 1, Page 3 & 7",
+        prefix: "-",
+        root: "gastr",
+        suffix: "-algia",
+        meaning: "Stomach pain",
+        acceptPrefix: ["-"],
+        acceptRoot: ["gastr", "gastr/o"],
+        acceptSuffix: ["-algia", "algia"],
+        meaningKeywords: ["stomach", "pain", "ache"],
+        explanation: "Prefix: - | Root: gastr (stomach) | Suffix: -algia (pain) | Meaning: Stomach pain."
+      },
+      {
+        id: 6,
+        term: "Halitosis",
+        source: "Lecture 1, Page 3, 4 & 7",
+        prefix: "-",
+        root: "halit",
+        suffix: "-osis",
+        meaning: "Condition of bad breath",
+        acceptPrefix: ["-"],
+        acceptRoot: ["halit", "halit/o"],
+        acceptSuffix: ["-osis", "osis"],
+        meaningKeywords: ["breath", "bad"],
+        explanation: "Prefix: - | Root: halit (breath) | Suffix: -osis (condition of) | Meaning: Condition of bad breath."
+      },
+      {
+        id: 7,
+        term: "Cheilitis",
+        source: "Lecture 1, Page 3, 4 & 8",
+        prefix: "-",
+        root: "cheil",
+        suffix: "-itis",
+        meaning: "Inflammation of the lip",
+        acceptPrefix: ["-"],
+        acceptRoot: ["cheil", "cheil/o"],
+        acceptSuffix: ["-itis", "itis"],
+        meaningKeywords: ["inflammation", "lip"],
+        explanation: "Prefix: - | Root: cheil (lip) | Suffix: -itis (inflammation) | Meaning: Inflammation of the lip."
+      },
+      {
+        id: 8,
+        term: "Cholelithiasis",
+        source: "Lecture 1, Page 3 & 9",
+        prefix: "-",
+        root: "chol/e, lith",
+        suffix: "-iasis",
+        meaning: "Condition of stones in the gallbladder (gallstones)",
+        acceptPrefix: ["-"],
+        acceptRoot: ["chol/e, lith", "chole, lith", "chol, lith", "chol/e + lith", "chole/lith", "lith"],
+        acceptSuffix: ["-iasis", "iasis", "-sis", "sis"],
+        meaningKeywords: ["stone", "gallbladder", "gallstones", "bile"],
+        explanation: "Prefix: - | Combining form/Root: chol/e (bile/gall), lith (stone) | Suffix: -iasis (condition of) | Meaning: Condition of stones in the gallbladder (gallstones)."
+      },
+      {
+        id: 9,
+        term: "Cirrhosis",
+        source: "Lecture 1, Page 3, 4 & 9",
+        prefix: "-",
+        root: "cirrh",
+        suffix: "-osis",
+        meaning: "Chronic progressive liver disease causing yellow-orange skin discoloration",
+        acceptPrefix: ["-"],
+        acceptRoot: ["cirrh", "cirrh/o"],
+        acceptSuffix: ["-osis", "osis"],
+        meaningKeywords: ["liver", "orange", "yellow", "disease", "condition"],
+        explanation: "Prefix: - | Root: cirrh (orange) | Suffix: -osis (condition of) | Meaning: Chronic progressive liver disease causing yellow-orange skin discoloration."
+      },
+      {
+        id: 10,
+        term: "Colitis",
+        source: "Lecture 1, Page 4 & 10",
+        prefix: "-",
+        root: "col",
+        suffix: "-itis",
+        meaning: "Inflammation of the colon",
+        acceptPrefix: ["-"],
+        acceptRoot: ["col", "col/o", "colon"],
+        acceptSuffix: ["-itis", "itis"],
+        meaningKeywords: ["inflammation", "colon"],
+        explanation: "Prefix: - | Root: col (colon) | Suffix: -itis (inflammation) | Meaning: Inflammation of the colon."
+      },
+      {
+        id: 11,
+        term: "Diverticulitis",
+        source: "Lecture 1, Page 3, 4 & 10",
+        prefix: "-",
+        root: "diverticul",
+        suffix: "-itis",
+        meaning: "Inflammation of diverticula (small pouches in the colon)",
+        acceptPrefix: ["-"],
+        acceptRoot: ["diverticul", "diverticul/o"],
+        acceptSuffix: ["-itis", "itis"],
+        meaningKeywords: ["inflammation", "diverticula", "diverticulum", "pouches", "colon"],
+        explanation: "Prefix: - | Root: diverticul (diverticulum) | Suffix: -itis (inflammation) | Meaning: Inflammation of diverticula (small pouches in the colon)."
+      },
+      {
+        id: 12,
+        term: "Gingivitis",
+        source: "Lecture 1, Page 4 & 11",
+        prefix: "-",
+        root: "gingiv",
+        suffix: "-itis",
+        meaning: "Inflammation of the gums (gingiva)",
+        acceptPrefix: ["-"],
+        acceptRoot: ["gingiv", "gingiv/o"],
+        acceptSuffix: ["-itis", "itis"],
+        meaningKeywords: ["inflammation", "gums", "gingiva"],
+        explanation: "Prefix: - | Root: gingiv (gums/gingiva) | Suffix: -itis (inflammation) | Meaning: Inflammation of the gums (gingiva)."
+      },
+      {
+        id: 13,
+        term: "Hepatitis",
+        source: "Lecture 1, Page 3, 4 & 12",
+        prefix: "-",
+        root: "hepat",
+        suffix: "-itis",
+        meaning: "Inflammation of the liver",
+        acceptPrefix: ["-"],
+        acceptRoot: ["hepat", "hepat/o"],
+        acceptSuffix: ["-itis", "itis"],
+        meaningKeywords: ["inflammation", "liver"],
+        explanation: "Prefix: - | Root: hepat (liver) | Suffix: -itis (inflammation) | Meaning: Inflammation of the liver."
+      },
+      {
+        id: 14,
+        term: "Peritonitis",
+        source: "Lecture 1, Page 4 & 13",
+        prefix: "-",
+        root: "periton",
+        suffix: "-itis",
+        meaning: "Inflammation of the peritoneum",
+        acceptPrefix: ["-", "peri-", "peri"],
+        acceptRoot: ["periton", "periton/o", "peritone", "peritone/o"],
+        acceptSuffix: ["-itis", "itis"],
+        meaningKeywords: ["inflammation", "peritoneum", "membrane", "abdominopelvic"],
+        explanation: "Prefix: - | Root: periton (peritoneum) | Suffix: -itis (inflammation) | Meaning: Inflammation of the peritoneum."
+      },
+      {
+        id: 15,
+        term: "Polyposis",
+        source: "Lecture 1, Page 3, 4 & 14",
+        prefix: "-",
+        root: "polyp",
+        suffix: "-osis",
+        meaning: "Condition of abnormal small growths called polyps",
+        acceptPrefix: ["-", "poly-", "poly"],
+        acceptRoot: ["polyp", "polyp/o"],
+        acceptSuffix: ["-osis", "osis"],
+        meaningKeywords: ["polyps", "small", "growth", "condition"],
+        explanation: "Prefix: - | Root: polyp (small growth) | Suffix: -osis (condition of) | Meaning: Condition of abnormal small growths called polyps."
+      },
+
+      // --- Endocrine System (16–30) ---
+      {
+        id: 16,
+        term: "Endocrine",
+        source: "Lecture 1, Page 17 & 19",
+        prefix: "endo-",
+        root: "crin",
+        suffix: "-",
+        meaning: "To secrete within (glands releasing chemicals directly into the bloodstream)",
+        acceptPrefix: ["endo-", "endo"],
+        acceptRoot: ["crin", "crin/o"],
+        acceptSuffix: ["-", "-e", "e"],
+        meaningKeywords: ["secrete", "within", "bloodstream", "gland"],
+        explanation: "Prefix: endo- (within) | Root: crin (to secrete) | Suffix: - | Meaning: To secrete within (glands releasing chemicals directly into the bloodstream)."
+      },
+      {
+        id: 17,
+        term: "Acidosis",
+        source: "Lecture 1, Page 18 & 21",
+        prefix: "-",
+        root: "acid",
+        suffix: "-osis",
+        meaning: "Condition of acid accumulation in blood and tissues",
+        acceptPrefix: ["-"],
+        acceptRoot: ["acid", "acid/o"],
+        acceptSuffix: ["-osis", "osis"],
+        meaningKeywords: ["condition", "acid", "blood", "tissues"],
+        explanation: "Prefix: - | Root: acid (acid) | Suffix: -osis (condition of) | Meaning: Condition of acid accumulation in blood and tissues."
+      },
+      {
+        id: 18,
+        term: "Acromegaly",
+        source: "Lecture 1, Page 17, 18 & 22",
+        prefix: "-",
+        root: "acr/o",
+        suffix: "-megaly",
+        meaning: "Abnormally large extremities (enlargement of bone structures, hands and face)",
+        acceptPrefix: ["-"],
+        acceptRoot: ["acr/o", "acro", "acr"],
+        acceptSuffix: ["-megaly", "megaly"],
+        meaningKeywords: ["large", "extremit", "enlargement", "bone"],
+        explanation: "Prefix: - | Combining form: acr/o (extremity) | Suffix: -megaly (abnormally large) | Meaning: Abnormally large extremities (enlargement of bone structures, hands and face)."
+      },
+      {
+        id: 19,
+        term: "Exophthalmos",
+        source: "Lecture 1, Page 17 & 22",
+        prefix: "ex-",
+        root: "ophthalm",
+        suffix: "-os",
+        meaning: "Abnormal outward protrusion of the eyes",
+        acceptPrefix: ["ex-", "ex"],
+        acceptRoot: ["ophthalm", "ophthalm/o"],
+        acceptSuffix: ["-os", "os", "-"],
+        meaningKeywords: ["protrusion", "eye", "outward", "bulging"],
+        explanation: "Prefix: ex- (outside/away from) | Root: ophthalm (eye) | Suffix: -os | Meaning: Abnormal outward protrusion of the eyes."
+      },
+      {
+        id: 20,
+        term: "Ketosis",
+        source: "Lecture 1, Page 17, 18 & 24",
+        prefix: "-",
+        root: "ket",
+        suffix: "-osis",
+        meaning: "Condition of high ketone bodies in the blood and urine",
+        acceptPrefix: ["-"],
+        acceptRoot: ["ket", "ket/o"],
+        acceptSuffix: ["-osis", "osis"],
+        meaningKeywords: ["ketone", "blood", "urine", "condition"],
+        explanation: "Prefix: - | Root: ket (ketone) | Suffix: -osis (condition of) | Meaning: Condition of high ketone bodies in the blood and urine."
+      },
+      {
+        id: 21,
+        term: "Polydipsia",
+        source: "Lecture 1, Page 17, 18 & 24",
+        prefix: "poly-",
+        root: "dips",
+        suffix: "-ia",
+        meaning: "Condition of excessive thirst",
+        acceptPrefix: ["poly-", "poly"],
+        acceptRoot: ["dips", "dips/o"],
+        acceptSuffix: ["-ia", "ia"],
+        meaningKeywords: ["excessive", "thirst", "condition"],
+        explanation: "Prefix: poly- (excessive/over/many) | Root: dips (thirst) | Suffix: -ia (condition of) | Meaning: Condition of excessive thirst."
+      },
+      {
+        id: 22,
+        term: "Adenosis",
+        source: "Lecture 1, Page 17, 18 & 25",
+        prefix: "-",
+        root: "aden",
+        suffix: "-osis",
+        meaning: "General disease or condition of a gland",
+        acceptPrefix: ["-"],
+        acceptRoot: ["aden", "aden/o"],
+        acceptSuffix: ["-osis", "osis"],
+        meaningKeywords: ["disease", "condition", "gland"],
+        explanation: "Prefix: - | Root: aden (gland) | Suffix: -osis (condition of) | Meaning: General disease or condition of a gland."
+      },
+      {
+        id: 23,
+        term: "Hyperadrenalism",
+        source: "Lecture 1, Page 17, 18 & 28",
+        prefix: "hyper-",
+        root: "adren",
+        suffix: "-al, -ism",
+        meaning: "Condition of excessive adrenal gland activity",
+        acceptPrefix: ["hyper-", "hyper"],
+        acceptRoot: ["adren", "adren/o", "adrenal"],
+        acceptSuffix: ["-al, -ism", "-ism", "ism", "al, ism"],
+        meaningKeywords: ["excessive", "adrenal", "condition", "cortisol"],
+        explanation: "Prefix: hyper- (excessive) | Root: adren (adrenal gland) | Suffix: -al, -ism (condition of) | Meaning: Condition of excessive adrenal gland activity."
+      },
+      {
+        id: 24,
+        term: "Hypercalcemia",
+        source: "Lecture 1, Page 17, 18 & 29",
+        prefix: "hyper-",
+        root: "calc",
+        suffix: "-emia",
+        meaning: "Condition of abnormally high calcium in the blood",
+        acceptPrefix: ["hyper-", "hyper"],
+        acceptRoot: ["calc", "calc/o", "calc/i"],
+        acceptSuffix: ["-emia", "emia"],
+        meaningKeywords: ["high", "excessive", "calcium", "blood"],
+        explanation: "Prefix: hyper- (excessive/abnormally high) | Root: calc (calcium) | Suffix: -emia (condition of blood) | Meaning: Condition of abnormally high calcium in the blood."
+      },
+      {
+        id: 25,
+        term: "Hypoglycemia",
+        source: "Lecture 1, Page 17, 18 & 29",
+        prefix: "hypo-",
+        root: "glyc",
+        suffix: "-emia",
+        meaning: "Condition of abnormally low sugar in the blood",
+        acceptPrefix: ["hypo-", "hypo"],
+        acceptRoot: ["glyc", "glyc/o"],
+        acceptSuffix: ["-emia", "emia"],
+        meaningKeywords: ["low", "deficient", "sugar", "blood", "glucose"],
+        explanation: "Prefix: hypo- (deficient/abnormally low) | Root: glyc (sweet/sugar) | Suffix: -emia (condition of blood) | Meaning: Condition of abnormally low sugar in the blood."
+      },
+      {
+        id: 26,
+        term: "Hyperthyroidism",
+        source: "Lecture 1, Page 17, 18 & 30",
+        prefix: "hyper-",
+        root: "thyroid",
+        suffix: "-ism",
+        meaning: "Condition of excessive thyroid gland hormone production",
+        acceptPrefix: ["hyper-", "hyper"],
+        acceptRoot: ["thyroid", "thyr", "thyr/o", "thyroid/o"],
+        acceptSuffix: ["-ism", "ism"],
+        meaningKeywords: ["excessive", "thyroid", "condition"],
+        explanation: "Prefix: hyper- (excessive) | Root: thyroid (thyroid) | Suffix: -ism (condition of) | Meaning: Condition of excessive thyroid gland hormone production."
+      },
+      {
+        id: 27,
+        term: "Hypothyroidism",
+        source: "Lecture 1, Page 17, 18 & 31",
+        prefix: "hypo-",
+        root: "thyroid",
+        suffix: "-ism",
+        meaning: "Condition of deficient thyroid gland activity",
+        acceptPrefix: ["hypo-", "hypo"],
+        acceptRoot: ["thyroid", "thyr", "thyr/o", "thyroid/o"],
+        acceptSuffix: ["-ism", "ism"],
+        meaningKeywords: ["deficient", "low", "thyroid", "condition"],
+        explanation: "Prefix: hypo- (deficient/abnormally low) | Root: thyroid (thyroid) | Suffix: -ism (condition of) | Meaning: Condition of deficient thyroid gland activity."
+      },
+      {
+        id: 28,
+        term: "Pancreatitis",
+        source: "Lecture 1, Page 17, 18 & 32",
+        prefix: "-",
+        root: "pancreat",
+        suffix: "-itis",
+        meaning: "Inflammation of the pancreas",
+        acceptPrefix: ["-"],
+        acceptRoot: ["pancreat", "pancreat/o"],
+        acceptSuffix: ["-itis", "itis"],
+        meaningKeywords: ["inflammation", "pancreas"],
+        explanation: "Prefix: - | Root: pancreat (pancreas) | Suffix: -itis (inflammation) | Meaning: Inflammation of the pancreas."
+      },
+      {
+        id: 29,
+        term: "Thyroidectomy",
+        source: "Lecture 1, Page 17, 18 & 34",
+        prefix: "-",
+        root: "thyroid",
+        suffix: "-ectomy",
+        meaning: "Surgical removal of the thyroid gland",
+        acceptPrefix: ["-"],
+        acceptRoot: ["thyroid", "thyr", "thyr/o", "thyroid/o"],
+        acceptSuffix: ["-ectomy", "ectomy"],
+        meaningKeywords: ["removal", "excision", "thyroid"],
+        explanation: "Prefix: - | Root: thyroid (thyroid) | Suffix: -ectomy (surgical excision or removal) | Meaning: Surgical removal of the thyroid gland."
+      },
+      {
+        id: 30,
+        term: "Thyroidotomy",
+        source: "Lecture 1, Page 4, 17 & 34",
+        prefix: "-",
+        root: "thyroid",
+        suffix: "-otomy",
+        meaning: "Surgical incision into the thyroid gland",
+        acceptPrefix: ["-"],
+        acceptRoot: ["thyroid", "thyr", "thyr/o", "thyroid/o"],
+        acceptSuffix: ["-otomy", "otomy", "-tomy", "tomy"],
+        meaningKeywords: ["incision", "cut", "thyroid"],
+        explanation: "Prefix: - | Root: thyroid (thyroid) | Suffix: -otomy (incision or to cut) | Meaning: Surgical incision into the thyroid gland."
+      },
+
+      // --- Female Reproductive System (31–40) ---
+      {
+        id: 31,
+        term: "Endometritis",
+        source: "Lecture 2, Page 1 & 2",
+        prefix: "endo-",
+        root: "metr",
+        suffix: "-itis",
+        meaning: "Inflammation of the lining of the uterus (endometrium)",
+        acceptPrefix: ["endo-", "endo"],
+        acceptRoot: ["metr", "metr/o"],
+        acceptSuffix: ["-itis", "itis"],
+        meaningKeywords: ["inflammation", "lining", "uterus", "endometrium"],
+        explanation: "Prefix: endo- (within/inner) | Root: metr (uterus) | Suffix: -itis (inflammation) | Meaning: Inflammation of the lining of the uterus (endometrium)."
+      },
+      {
+        id: 32,
+        term: "Hysterectomy",
+        source: "Lecture 2, Page 1 & 2",
+        prefix: "-",
+        root: "hyster",
+        suffix: "-ectomy",
+        meaning: "Surgical removal of the uterus",
+        acceptPrefix: ["-"],
+        acceptRoot: ["hyster", "hyster/o"],
+        acceptSuffix: ["-ectomy", "ectomy"],
+        meaningKeywords: ["removal", "excision", "uterus"],
+        explanation: "Prefix: - | Root: hyster (uterus) | Suffix: -ectomy (surgical removal) | Meaning: Surgical removal of the uterus."
+      },
+      {
+        id: 33,
+        term: "Salpingitis",
+        source: "Lecture 2, Page 1 & 2",
+        prefix: "-",
+        root: "salping",
+        suffix: "-itis",
+        meaning: "Inflammation of the fallopian tube",
+        acceptPrefix: ["-"],
+        acceptRoot: ["salping", "salping/o"],
+        acceptSuffix: ["-itis", "itis"],
+        meaningKeywords: ["inflammation", "fallopian", "tube", "uterine"],
+        explanation: "Prefix: - | Root: salping (fallopian tube) | Suffix: -itis (inflammation) | Meaning: Inflammation of the fallopian tube."
+      },
+      {
+        id: 34,
+        term: "Hematosalpinx",
+        source: "Lecture 2, Page 1 & 2",
+        prefix: "-",
+        root: "hemat/o, salpinx",
+        suffix: "-",
+        meaning: "Accumulation of blood in the fallopian tube",
+        acceptPrefix: ["-"],
+        acceptRoot: ["hemat/o, salpinx", "hemato, salpinx", "hemat/o + salpinx", "hemato/salpinx", "hemat, salping", "hemat/o, salping/o"],
+        acceptSuffix: ["-", "-salpinx"],
+        meaningKeywords: ["blood", "fallopian", "tube", "uterine"],
+        explanation: "Prefix: - | Combining form/Root: hemat/o (blood), salpinx (fallopian tube) | Suffix: - | Meaning: Accumulation of blood in the fallopian tube."
+      },
+      {
+        id: 35,
+        term: "Colporrhaphy",
+        source: "Lecture 2, Page 1 & 3",
+        prefix: "-",
+        root: "colp/o",
+        suffix: "-rrhaphy",
+        meaning: "Surgical repair or suturing of a tear in the vaginal wall",
+        acceptPrefix: ["-"],
+        acceptRoot: ["colp/o", "colpo", "colp"],
+        acceptSuffix: ["-rrhaphy", "rrhaphy"],
+        meaningKeywords: ["repair", "suturing", "vagina", "tear"],
+        explanation: "Prefix: - | Combining form: colp/o (vagina) | Suffix: -rrhaphy (suturing/surgical repair) | Meaning: Surgical repair or suturing of a tear in the vaginal wall."
+      },
+      {
+        id: 36,
+        term: "Colposcopy",
+        source: "Lecture 2, Page 1 & 3",
+        prefix: "-",
+        root: "colp/o",
+        suffix: "-scopy",
+        meaning: "Examination of the vagina and cervix using a special scope",
+        acceptPrefix: ["-"],
+        acceptRoot: ["colp/o", "colpo", "colp"],
+        acceptSuffix: ["-scopy", "scopy"],
+        meaningKeywords: ["examination", "view", "vagina", "cervix", "scope"],
+        explanation: "Prefix: - | Combining form: colp/o (vagina) | Suffix: -scopy (to view/visual examination) | Meaning: Examination of the vagina and cervix using a special scope."
+      },
+      {
+        id: 37,
+        term: "Oophorectomy",
+        source: "Lecture 2, Page 1 & 3",
+        prefix: "-",
+        root: "oophor",
+        suffix: "-ectomy",
+        meaning: "Surgical removal of an ovary",
+        acceptPrefix: ["-"],
+        acceptRoot: ["oophor", "oophor/o"],
+        acceptSuffix: ["-ectomy", "ectomy"],
+        meaningKeywords: ["removal", "excision", "ovary"],
+        explanation: "Prefix: - | Root: oophor (ovary) | Suffix: -ectomy (surgical removal) | Meaning: Surgical removal of an ovary."
+      },
+      {
+        id: 38,
+        term: "Oophoritis",
+        source: "Lecture 2, Page 1 & 3",
+        prefix: "-",
+        root: "oophor",
+        suffix: "-itis",
+        meaning: "Inflammation of the ovary",
+        acceptPrefix: ["-"],
+        acceptRoot: ["oophor", "oophor/o"],
+        acceptSuffix: ["-itis", "itis"],
+        meaningKeywords: ["inflammation", "ovary"],
+        explanation: "Prefix: - | Root: oophor (ovary) | Suffix: -itis (inflammation) | Meaning: Inflammation of the ovary."
+      },
+      {
+        id: 39,
+        term: "Dysmenorrhea",
+        source: "Lecture 2, Page 2 & 3",
+        prefix: "dys-",
+        root: "men/o",
+        suffix: "-rrhea",
+        meaning: "Painful menstruation",
+        acceptPrefix: ["dys-", "dys"],
+        acceptRoot: ["men/o", "meno", "men"],
+        acceptSuffix: ["-rrhea", "rrhea"],
+        meaningKeywords: ["painful", "menstruation", "menses", "periods"],
+        explanation: "Prefix: dys- (painful/difficult) | Combining form: men/o (menstruation) | Suffix: -rrhea (flow/discharge) | Meaning: Painful menstruation."
+      },
+      {
+        id: 40,
+        term: "Oligomenorrhea",
+        source: "Lecture 2, Page 2, 4 & 5",
+        prefix: "olig/o-",
+        root: "men/o",
+        suffix: "-rrhea",
+        meaning: "Scanty, less than normal menstrual flow",
+        acceptPrefix: ["olig/o-", "oligo-", "olig-", "oligo", "olig"],
+        acceptRoot: ["men/o", "meno", "men"],
+        acceptSuffix: ["-rrhea", "rrhea"],
+        meaningKeywords: ["scanty", "less", "menstrual", "menstruation", "flow"],
+        explanation: "Prefix: olig/o- (scanty/few) | Combining form: men/o (menstruation) | Suffix: -rrhea (flow) | Meaning: Scanty, less than normal menstrual flow."
+      }
+    ];
+
+    /* =========================================================================
+       3. PART 3: MATCHING QUESTIONS (50 ITEMS ACROSS 5 EXERCISES × 10 ITEMS)
+          - English instruction/title first, followed directly by Arabic translation
+          - All matching terms and descriptions kept in English only
+       ========================================================================= */
+    const matchingBlocks = [
+      {
+        id: "BLOCK-1",
+        title: "Exercise 1: Match each digestive system word root, prefix, or suffix with its appropriate meaning (10 questions)",
+        titleAr: "التمرين 1: طابق كل جذر أو بادئة أو لاحقة من مصطلحات الجهاز الهضمي مع معناها المناسب باللغة الإنجليزية (10 أسئلة)",
+        source: "Lecture 1 (Digestive System), Pages 3–4",
+        items: [
+          { num: 1, term: "CIRRH", correctLetter: "d" },
+          { num: 2, term: "CHOL", correctLetter: "h" },
+          { num: 3, term: "FEC", correctLetter: "a" },
+          { num: 4, term: "FLUX", correctLetter: "j" },
+          { num: 5, term: "PEPS, PEPT", correctLetter: "b" },
+          { num: 6, term: "ENDO-", correctLetter: "f" },
+          { num: 7, term: "RE-", correctLetter: "i" },
+          { num: 8, term: "-RRHAPHY", correctLetter: "c" },
+          { num: 9, term: "-STOMY", correctLetter: "g" },
+          { num: 10, term: "-TOMY", correctLetter: "e" }
+        ],
+        choices: [
+          { letter: "a", text: "Digestive root meaning feces" },
+          { letter: "b", text: "Digestive roots meaning digestion" },
+          { letter: "c", text: "Surgical suffix meaning suturing" },
+          { letter: "d", text: "Digestive root meaning orange" },
+          { letter: "e", text: "Surgical suffix meaning incision or to cut" },
+          { letter: "f", text: "Prefix meaning within" },
+          { letter: "g", text: "Surgical suffix meaning surgical creation of an opening" },
+          { letter: "h", text: "Digestive root meaning bile or gall" },
+          { letter: "i", text: "Prefix meaning back" },
+          { letter: "j", text: "Digestive root meaning flow" }
+        ]
+      },
+      {
+        id: "BLOCK-2",
+        title: "Exercise 2: Match each digestive term, stool chart type, or disorder with its appropriate meaning (10 questions)",
+        titleAr: "التمرين 2: طابق كل مصطلح هضمي أو نوع في مخطط البراز أو اضطراب مع معناه المناسب باللغة الإنجليزية (10 أسئلة)",
+        source: "Lecture 1 (Digestive System), Pages 5–14",
+        items: [
+          { num: 11, term: "Constipation", correctLetter: "e" },
+          { num: 12, term: "Dysentery", correctLetter: "i" },
+          { num: 13, term: "Bristol Stool Type 4", correctLetter: "b" },
+          { num: 14, term: "Bristol Stool Type 5", correctLetter: "g" },
+          { num: 15, term: "Dyspepsia", correctLetter: "a" },
+          { num: 16, term: "Flatulence", correctLetter: "j" },
+          { num: 17, term: "Gastric ulcer", correctLetter: "d" },
+          { num: 18, term: "Ulcerative colitis", correctLetter: "h" },
+          { num: 19, term: "Hiatal hernia", correctLetter: "c" },
+          { num: 20, term: "Volvulus", correctLetter: "f" }
+        ],
+        choices: [
+          { letter: "a", text: "Indigestion causing stomach or esophageal pain or discomfort" },
+          { letter: "b", text: "Like a sausage or snake, smooth and soft" },
+          { letter: "c", text: "Protrusion of the stomach up through the diaphragm causing reflux" },
+          { letter: "d", text: "An erosion or sore located up in the stomach wall" },
+          { letter: "e", text: "Infrequent or incomplete bowel movement with hard fecal matter" },
+          { letter: "f", text: "Twisting of the small intestine forming an obstruction" },
+          { letter: "g", text: "Soft blobs with clear-cut edges (passed easily)" },
+          { letter: "h", text: "Bleeding inflammation of the colon classified as a form of IBD" },
+          { letter: "i", text: "Acute inflammation of the GI tract accompanied by severe diarrhea" },
+          { letter: "j", text: "Expulsion of gastrointestinal gas (flatus) through the anus" }
+        ]
+      },
+      {
+        id: "BLOCK-3",
+        title: "Exercise 3: Match each endocrine system word root, prefix, or suffix with its appropriate meaning (10 questions)",
+        titleAr: "التمرين 3: طابق كل جذر أو بادئة أو لاحقة من مصطلحات جهاز الغدد الصماء مع معناها المناسب باللغة الإنجليزية (10 أسئلة)",
+        source: "Lecture 1 (Endocrine System), Pages 17–18",
+        items: [
+          { num: 21, term: "ACR", correctLetter: "f" },
+          { num: 22, term: "ADEN", correctLetter: "b" },
+          { num: 23, term: "ADREN", correctLetter: "j" },
+          { num: 24, term: "CALC", correctLetter: "d" },
+          { num: 25, term: "CRIN", correctLetter: "h" },
+          { num: 26, term: "GLYC", correctLetter: "a" },
+          { num: 27, term: "HIRSUT", correctLetter: "i" },
+          { num: 28, term: "HORMON", correctLetter: "c" },
+          { num: 29, term: "EX-", correctLetter: "g" },
+          { num: 30, term: "-MEGALY", correctLetter: "e" }
+        ],
+        choices: [
+          { letter: "a", text: "Endocrine root meaning sweet or sugar" },
+          { letter: "b", text: "Endocrine root meaning gland" },
+          { letter: "c", text: "Endocrine root meaning to set in motion" },
+          { letter: "d", text: "Endocrine root meaning calcium" },
+          { letter: "e", text: "Suffix meaning abnormally large" },
+          { letter: "f", text: "Endocrine root meaning extremity" },
+          { letter: "g", text: "Prefix meaning outside or away from" },
+          { letter: "h", text: "Endocrine root meaning to secrete" },
+          { letter: "i", text: "Endocrine root meaning hairy" },
+          { letter: "j", text: "Endocrine root meaning adrenal gland" }
+        ]
+      },
+      {
+        id: "BLOCK-4",
+        title: "Exercise 4: Match each endocrine disorder, treatment, or abbreviation with its appropriate meaning (10 questions)",
+        titleAr: "التمرين 4: طابق كل اضطراب أو علاج أو اختصار في جهاز الغدد الصماء مع معناه المناسب باللغة الإنجليزية (10 أسئلة)",
+        source: "Lecture 1 (Endocrine System), Pages 25–39",
+        items: [
+          { num: 31, term: "Cretinism", correctLetter: "e" },
+          { num: 32, term: "Diabetes Insipidus", correctLetter: "i" },
+          { num: 33, term: "Cushing Syndrome", correctLetter: "b" },
+          { num: 34, term: "Addison's Disease", correctLetter: "g" },
+          { num: 35, term: "Graves Disease", correctLetter: "a" },
+          { num: 36, term: "Myxedema", correctLetter: "j" },
+          { num: 37, term: "Pituitary Dwarfism", correctLetter: "d" },
+          { num: 38, term: "Pituitary Gigantism", correctLetter: "h" },
+          { num: 39, term: "Radioiodine Therapy", correctLetter: "c" },
+          { num: 40, term: "HRT", correctLetter: "f" }
+        ],
+        choices: [
+          { letter: "a", text: "Chronic hyperthyroidism causing exophthalmos, diffuse goiter, and heat intolerance" },
+          { letter: "b", text: "Excess adrenal cortisol causing obesity, moon facies, buffalo hump, and striae" },
+          { letter: "c", text: "Destruction of thyroid tumor cells using selective thyroid iodine uptake" },
+          { letter: "d", text: "Short stature caused by deficient pituitary growth hormone at birth" },
+          { letter: "e", text: "Reduced mental and physical growth from low thyroid hormone at birth" },
+          { letter: "f", text: "Optional therapy using synthetic or extracted hormones in post-menopausal women" },
+          { letter: "g", text: "Adrenal cortex hormone deficiency causing anemia, reduced heart action, and skin color change" },
+          { letter: "h", text: "Abnormally high pituitary growth hormone before adolescence" },
+          { letter: "i", text: "Excessive thirst and urination caused by under-secretion of ADH" },
+          { letter: "j", text: "Chronic hypothyroidism causing slow heart rate, dry skin, low energy, and weight gain" }
+        ]
+      },
+      {
+        id: "BLOCK-5",
+        title: "Exercise 5: Match each female reproductive combining form or medical term with its appropriate meaning (10 questions)",
+        titleAr: "التمرين 5: طابق كل صيغة جمع (combining form) أو مصطلح طبي في الجهاز التناسلي الأنثوي مع معناه المناسب باللغة الإنجليزية (10 أسئلة)",
+        source: "Lecture 2 (Female Reproductive System), Pages 1–6",
+        items: [
+          { num: 41, term: "Hyster/o, metr/o", correctLetter: "d" },
+          { num: 42, term: "Salping/o", correctLetter: "h" },
+          { num: 43, term: "Oophor/o", correctLetter: "a" },
+          { num: 44, term: "Colp/o", correctLetter: "j" },
+          { num: 45, term: "Nat/o", correctLetter: "b" },
+          { num: 46, term: "Menorrhagia", correctLetter: "f" },
+          { num: 47, term: "Mammogram", correctLetter: "i" },
+          { num: 48, term: "Mastectomy", correctLetter: "c" },
+          { num: 49, term: "Antenatal", correctLetter: "g" },
+          { num: 50, term: "Postnatal", correctLetter: "e" }
+        ],
+        choices: [
+          { letter: "a", text: "Combining form meaning ovary" },
+          { letter: "b", text: "Combining form meaning birth" },
+          { letter: "c", text: "Partial (lumpectomy) or total surgical removal of a breast" },
+          { letter: "d", text: "Combining forms meaning uterus" },
+          { letter: "e", text: "After birth; includes maternal postpartum and neonatal care" },
+          { letter: "f", text: "Excessive (abnormally heavy) menstrual bleeding" },
+          { letter: "g", text: "Before birth (before labor); includes prenatal check-ups" },
+          { letter: "h", text: "Combining form meaning fallopian (uterine) tube" },
+          { letter: "i", text: "X-ray screening of the breast used to detect breast cancer" },
+          { letter: "j", text: "Combining form meaning vagina" }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       4. COVERAGE REPORT DATA (100% AUDIT OF BOTH LECTURES)
+       ========================================================================= */
+    const coverageReportData = [
+      {
+        lectureTitle: "Lecture 1: Digestive System & Endocrine System (Dr. Seham — 39 Pages)",
+        summary: "All 39 pages covered across 100 MCQs (Q1–Q100), 30 Word Analysis items (#1–#30), and 4 Matching Exercises (#1–#40).",
+        rows: [
+          { pages: "Pages 1–2", topic: "Medical Word Formation (Constructed & Nonconstructed Terms)", items: "MCQ 1–6, 74–75; Word Analysis #1–#2", verified: "MICRO/SCOP/IC, HEM/O/PHILIA, combining vowels (o, i, e), reading order (suffix → prefix → root), nonconstructed terms, Louis Pasteur ('pasteurize')." },
+          { pages: "Pages 3–4", topic: "Digestive System Word Roots, Prefixes & Suffixes", items: "MCQ 7–16, 76–78; Word Analysis #3–#15; Matching #1–#10", verified: "All 15 roots (CIRRH, CHEIL, CHOL, DIVERTICUL, FEC, FLUX, GASTR, GLOSS, HALIT, HEPAT, ILE, LAPAR, LITH, PEPS/PEPT, POLYP), 3 prefixes (DYS-, ENDO-, RE-), and 9 suffixes (-IA, -ITIS, -DYNIA, -OSIS, -RRHAPHY, -SCOPY, -SIS, -STOMY, -TOMY)." },
+          { pages: "Pages 5–7", topic: "Digestive Signs & Symptoms + Bristol Stool Chart + Lower GI Diagram", items: "MCQ 17–23, 79–80; Word Analysis #3–#6; Matching #11–#16", verified: "Constipation, Diarrhea, Dysentery, all 7 Bristol Stool Chart types, Dyspepsia, Flatus/Flatulence, Lower GI diagram (colon, small intestine, rectum), Gastrodynia/Gastralgia, Halitosis & tongue bacteria diagram." },
+          { pages: "Pages 8–11", topic: "Digestive Diseases & Disorders (Part A)", items: "MCQ 24–31, 81–84; Word Analysis #7–#12; Matching #17–#18", verified: "Anorexia Nervosa, Bulimia, Cheilitis (Vitamin B deficiency), Cholelithiasis (gallbladder & common bile duct), Cirrhosis (fat/connective tissue replacement, Hep B/C & alcoholism), Colitis & Ulcerative Colitis (IBD), Diverticulitis, Duodenal/Gastric/Esophageal ulcers, Gingivitis." },
+          { pages: "Pages 12–14", topic: "Digestive Diseases & Disorders (Part B) + Hepatitis C Chart", items: "MCQ 32–37, 85–87; Word Analysis #13–#15; Matching #19–#20", verified: "Hepatitis A–E transmission routes, Hepatitis C infection sources chart (60% IDU, 15% sexual, 10% transfusion, 10% unknown, 5% other), Hiatal Hernia (reflux/hiatus), Peritonitis (peritoneum), Polyposis, Volvulus." },
+          { pages: "Pages 15–18", topic: "Endocrine Word Formation, Roots, Prefixes & Suffixes", items: "MCQ 38–43, 88–90; Word Analysis #16–#30; Matching #21–#30", verified: "All 13 endocrine roots (ACR, ADEN, ADREN, CALC, CRIN, DIPS, GLYC, HIRSUT, HORMON, KET, OPHTHALM, PANCREAT, THYR/THYROID), 4 prefixes (EX-, HYPER-, HYPO-, POLY-), and 7 suffixes (-ECTOMY, -EMIA, -IA, -ISM, -ITIS, -OSIS, -MEGALY)." },
+          { pages: "Pages 19–24", topic: "Endocrine Anatomy, Hormones, Acidosis Diagram & Signs/Symptoms", items: "MCQ 44–55, 91–94; Word Analysis #16–#21", verified: "Endocrine System diagram (all 8 glands), Hormone & Hypothalamus regulation, Acidosis pathophysiology & 6-system symptom diagram, Acromegaly, Exophthalmos, Goiter, Hirsutism, Ketosis, Polydipsia." },
+          { pages: "Pages 25–32", topic: "Endocrine Diseases & Disorders + Cushing Syndrome Diagram", items: "MCQ 56–68, 95–98; Word Analysis #22–#28; Matching #31–#37", verified: "Adenosis, Cretinism, Diabetes Insipidus (ADH), Diabetes Mellitus (Type 1 vs Type 2), Hyperadrenalism / Cushing Syndrome (all 14 diagram labels) vs Addison's Disease, Hypercalcemia (PTH), Hypoglycemia, Hyperthyroidism / Graves Disease, Hypothyroidism / Myxedema, Pancreatitis, Pituitary Dwarfism." },
+          { pages: "Pages 33–39", topic: "Endocrine Treatments, Procedures & Abbreviations + GTT Graph", items: "MCQ 69–73, 99–100; Word Analysis #29–#30; Matching #38–#40", verified: "Pituitary Gigantism, Radioiodine Therapy, Thyroidectomy (one lobe removed) vs Thyroidotomy, Thyroxine Test, FBS (80–130 mg/dl, 8–12 hr fast), FSH & LH ovulation cycle, GH target organs diagram, GTT curve (normal, hypoglycemic, flat curve), HRT." }
+        ]
+      },
+      {
+        lectureTitle: "Lecture 2: Female Reproductive System (Chapter 9 Study Guide — 6 Pages)",
+        summary: "All 6 pages covered across 40 MCQs (Q101–Q140), 10 Word Analysis items (#31–#40), and 1 Matching Exercise (#41–#50).",
+        rows: [
+          { pages: "Page 1", topic: "Anatomical Overview, Organs, Breast Structure & Combining Forms (Part 1)", items: "MCQ 101–109, 129–131; Word Analysis #31–#36; Matching #41–#44", verified: "Ovaries, Fallopian Tubes, Uterus & Cervix, Vagina & Vulva, Mammary Glands & Breasts; Female Reproductive Organs diagram (Myometrium, Labia majora/minora, etc.); Mammary Gland & Breast Structure diagram (Pectoralis major, alveoli, lactiferous duct, etc.); Hyster/o, metr/o, Salping/o, Oophor/o, Colp/o." },
+          { pages: "Page 2", topic: "Combining Forms (Part 2) & Uterine/Tubal Disorders + Hematosalpinx Diagram", items: "MCQ 110–116, 132; Word Analysis #31–#34; Matching #45", verified: "Mamm/o, mast/o, Gynec/o, Men/o, Nat/o; Endometritis; Hysterectomy (Partial, Total, Radical); Salpingitis (infertility); Hematosalpinx & cross-sectional diagram (Serosa, Mesosalpinx, Myosalpinx, Accumulated Blood)." },
+          { pages: "Page 3", topic: "Vaginal, Ovarian & Menstrual Conditions + Surgical Diagrams", items: "MCQ 117–122, 133–135; Word Analysis #35–#39", verified: "Colporrhaphy & pelvic repair diagram (Urinary Bladder, Symphysis, Perineal Body, Suture/Fascial layers); Colposcopy (abnormal Pap smear); Oophorectomy, Unilateral Oophorectomy, Bilateral Salpingo-oophorectomy (BSO) & Hysterosalpingo-oophorectomy; Oophoritis; Primary vs Secondary Dysmenorrhea." },
+          { pages: "Page 4", topic: "Menstrual Flow, Breast Screening/Surgery & Perinatal Care Diagrams", items: "MCQ 123–128, 136; Word Analysis #40; Matching #46–#50", verified: "Menorrhagia vs Oligomenorrhea; Mammogram; Partial Mastectomy (Lumpectomy) vs Total Mastectomy; Gynecology; Antenatal (prenatal) care; Postnatal care diagram (Maternal Postpartum Care & Neonatal Care)." },
+          { pages: "Pages 5–6", topic: "Chapter 9 Practice Questions & Answer Key Concepts (Items 1–10)", items: "MCQ 137–140; Word Analysis #31–#40; Matching #41–#50", verified: "All 10 review concepts (Hematosalpinx, Oophorectomy, Hysterosalpingo-oophorectomy, Oligomenorrhea, Menorrhagia, Gynecology, Mastectomy, Antenatal, Endometritis, Fallopian tube) integrated with zero verbatim duplication." }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       5. STATE MANAGEMENT & RENDERING
+       ========================================================================= */
+    let examSubmitted = false;
+    const userAnswers = {
+      mcq: {},
+      analysis: {},
+      matching: {}
+    };
+
+    function initExam() {
+      renderMCQs();
+      renderWordAnalysisTable();
+      renderMatchingBlocks();
+      renderCoverageReport();
+      updateProgressCounter();
+    }
+
+    function renderMCQs() {
+      const container = document.getElementById("mcq-container");
+      const letters = ["a", "b", "c", "d"];
+
+      container.innerHTML = mcqData.map(q => {
+        const optionsHtml = q.options.map((opt, optIdx) => `
+          <button
+            type="button"
+            id="mcq-${q.id}-opt-${optIdx}"
+            onclick="selectMCQ(${q.id}, ${optIdx})"
+            class="option-card w-full text-left p-3 rounded-xl border border-slate-200 bg-white flex items-start gap-3 cursor-pointer"
+          >
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs shrink-0 mt-0.5" id="mcq-${q.id}-badge-${optIdx}">
+              ${letters[optIdx]}.
+            </span>
+            <span class="text-sm text-slate-800 leading-snug">${opt}</span>
+          </button>
+        `).join("");
+
+        return `
+          <article id="card-mcq-${q.id}" class="question-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+            <div class="flex items-start justify-between gap-3 mb-3.5">
+              <div class="flex-1">
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug">
+                  <span class="text-blue-700 mr-1">${q.id}.</span> ${q.question}
+                </h3>
+                <p dir="rtl" lang="ar" class="text-sm sm:text-base font-semibold text-slate-600 mt-1.5 leading-relaxed">
+                  ${q.questionAr}
+                </p>
+              </div>
+              <span id="status-mcq-${q.id}" class="text-xs font-medium text-slate-400 shrink-0">
+                Unanswered
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              ${optionsHtml}
+            </div>
+            <div id="review-mcq-${q.id}" class="hidden mt-3.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderWordAnalysisTable() {
+      const container = document.getElementById("analysis-container");
+
+      container.innerHTML = wordAnalysisData.map(item => {
+        userAnswers.analysis[item.id] = { prefix: "", root: "", suffix: "", meaning: "" };
+
+        return `
+          <article id="card-mwa-${item.id}" class="question-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-800">
+                    (${item.id})
+                  </span>
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${item.term}</h3>
+                </div>
+                <p class="text-xs text-slate-600 mt-1">
+                  Write the prefix, root or combining form, suffix, and English meaning (use "-" if absent).
+                </p>
+                <p dir="rtl" lang="ar" class="text-xs font-semibold text-slate-600 mt-0.5">
+                  اكتب الـ prefix والـ root أو صيغة الجمع والـ suffix والمعنى باللغة الإنجليزية (استخدم "-" إذا كان الجزء غير موجود).
+                </p>
+              </div>
+              <span id="status-mwa-${item.id}" class="text-xs font-medium text-slate-400">
+                Unanswered
+              </span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="min-w-full border border-slate-200 rounded-xl overflow-hidden text-left text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="px-3 py-2.5 w-1/5">(prefix)</th>
+                    <th class="px-3 py-2.5 w-1/4">(root)</th>
+                    <th class="px-3 py-2.5 w-1/5">(suffix)</th>
+                    <th class="px-3 py-2.5 w-1/3">Meaning</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="align-top bg-white">
+                    <td class="p-2.5 border-r border-slate-200">
+                      <input
+                        type="text"
+                        id="mwa-${item.id}-prefix"
+                        placeholder="-"
+                        oninput="updateAnalysis(${item.id}, 'prefix', this.value)"
+                        class="w-full p-2 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                      <div id="mwa-${item.id}-res-prefix" class="hidden text-xs font-semibold mt-1"></div>
+                    </td>
+                    <td class="p-2.5 border-r border-slate-200">
+                      <input
+                        type="text"
+                        id="mwa-${item.id}-root"
+                        placeholder="-"
+                        oninput="updateAnalysis(${item.id}, 'root', this.value)"
+                        class="w-full p-2 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                      <div id="mwa-${item.id}-res-root" class="hidden text-xs font-semibold mt-1"></div>
+                    </td>
+                    <td class="p-2.5 border-r border-slate-200">
+                      <input
+                        type="text"
+                        id="mwa-${item.id}-suffix"
+                        placeholder="-"
+                        oninput="updateAnalysis(${item.id}, 'suffix', this.value)"
+                        class="w-full p-2 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                      <div id="mwa-${item.id}-res-suffix" class="hidden text-xs font-semibold mt-1"></div>
+                    </td>
+                    <td class="p-2.5">
+                      <input
+                        type="text"
+                        id="mwa-${item.id}-meaning"
+                        placeholder="Enter English meaning..."
+                        oninput="updateAnalysis(${item.id}, 'meaning', this.value)"
+                        class="w-full p-2 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                      <div id="mwa-${item.id}-res-meaning" class="hidden text-xs font-semibold mt-1"></div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="review-mwa-${item.id}" class="hidden mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderMatchingBlocks() {
+      const container = document.getElementById("matching-container");
+
+      container.innerHTML = matchingBlocks.map(block => {
+        const optionLetters = block.choices.map(c => `<option value="${c.letter}">${c.letter}</option>`).join("");
+
+        const leftRows = block.items.map(item => `
+          <div id="match-row-${item.num}" class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+            <div class="text-sm font-bold text-slate-900">
+              <span class="text-blue-700 mr-1">${item.num}.</span> ${item.term}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <select
+                id="match-sel-${item.num}"
+                aria-label="Select matching letter for ${item.term}"
+                onchange="selectMatch(${item.num}, '${block.id}', this.value)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+              >
+                <option value="">--</option>
+                ${optionLetters}
+              </select>
+              <span id="match-fb-${item.num}" class="hidden text-xs font-bold"></span>
+            </div>
+          </div>
+        `).join("");
+
+        const rightRows = block.choices.map(choice => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 flex items-start gap-2.5">
+            <span class="font-extrabold text-slate-900 shrink-0">${choice.letter}.</span>
+            <span>${choice.text}</span>
+          </div>
+        `).join("");
+
+        return `
+          <article id="card-${block.id}" class="question-card bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+            <div class="flex flex-wrap items-start justify-between gap-2 mb-4 pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="text-base sm:text-lg font-bold text-slate-900">${block.title}</h3>
+                <p dir="rtl" lang="ar" class="text-sm font-semibold text-slate-600 mt-1">${block.titleAr}</p>
+              </div>
+              <span id="status-${block.id}" class="text-xs font-medium text-slate-400 shrink-0">
+                0 / ${block.items.length} Matched
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-5 space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Medical Terms</div>
+                ${leftRows}
+              </div>
+              <div class="lg:col-span-7 space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Appropriate Meanings</div>
+                ${rightRows}
+              </div>
+            </div>
+
+            <div id="review-${block.id}" class="hidden mt-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderWordAnalysisTable() {
+      const container = document.getElementById("analysis-container");
+
+      container.innerHTML = wordAnalysisData.map(item => {
+        userAnswers.analysis[item.id] = { prefix: "", root: "", suffix: "", meaning: "" };
+
+        return `
+          <article id="card-mwa-${item.id}" class="question-card bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-slate-100 text-slate-800">
+                  (${item.id})
+                </span>
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${item.term}</h3>
+              </div>
+              <span id="status-mwa-${item.id}" class="text-xs font-medium text-slate-400">
+                Unanswered
+              </span>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="min-w-full border border-slate-200 rounded-xl overflow-hidden text-left text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="px-3 py-2.5 w-1/5">(prefix)</th>
+                    <th class="px-3 py-2.5 w-1/4">(root)</th>
+                    <th class="px-3 py-2.5 w-1/5">(suffix)</th>
+                    <th class="px-3 py-2.5 w-1/3">Meaning</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="align-top bg-white">
+                    <td class="p-2.5 border-r border-slate-200">
+                      <input
+                        type="text"
+                        id="mwa-${item.id}-prefix"
+                        placeholder="-"
+                        oninput="updateAnalysis(${item.id}, 'prefix', this.value)"
+                        class="w-full p-2 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                      <div id="mwa-${item.id}-res-prefix" class="hidden text-xs font-semibold mt-1"></div>
+                    </td>
+                    <td class="p-2.5 border-r border-slate-200">
+                      <input
+                        type="text"
+                        id="mwa-${item.id}-root"
+                        placeholder="-"
+                        oninput="updateAnalysis(${item.id}, 'root', this.value)"
+                        class="w-full p-2 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                      <div id="mwa-${item.id}-res-root" class="hidden text-xs font-semibold mt-1"></div>
+                    </td>
+                    <td class="p-2.5 border-r border-slate-200">
+                      <input
+                        type="text"
+                        id="mwa-${item.id}-suffix"
+                        placeholder="-"
+                        oninput="updateAnalysis(${item.id}, 'suffix', this.value)"
+                        class="w-full p-2 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                      <div id="mwa-${item.id}-res-suffix" class="hidden text-xs font-semibold mt-1"></div>
+                    </td>
+                    <td class="p-2.5">
+                      <input
+                        type="text"
+                        id="mwa-${item.id}-meaning"
+                        placeholder="Enter English meaning..."
+                        oninput="updateAnalysis(${item.id}, 'meaning', this.value)"
+                        class="w-full p-2 rounded-lg border border-slate-300 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      />
+                      <div id="mwa-${item.id}-res-meaning" class="hidden text-xs font-semibold mt-1"></div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="review-mwa-${item.id}" class="hidden mt-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderMatchingBlocks() {
+      const container = document.getElementById("matching-container");
+
+      container.innerHTML = matchingBlocks.map(block => {
+        const optionLetters = block.choices.map(c => `<option value="${c.letter}">${c.letter}</option>`).join("");
+
+        const leftRows = block.items.map(item => `
+          <div id="match-row-${item.num}" class="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex items-center justify-between gap-3">
+            <div class="text-sm font-bold text-slate-900">
+              <span class="text-blue-700 mr-1">${item.num}.</span> ${item.term}
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <select
+                id="match-sel-${item.num}"
+                aria-label="Select matching letter for ${item.term}"
+                onchange="selectMatch(${item.num}, '${block.id}', this.value)"
+                class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer"
+              >
+                <option value="">--</option>
+                ${optionLetters}
+              </select>
+              <span id="match-fb-${item.num}" class="hidden text-xs font-bold"></span>
+            </div>
+          </div>
+        `).join("");
+
+        const rightRows = block.choices.map(choice => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 flex items-start gap-2.5">
+            <span class="font-extrabold text-slate-900 shrink-0">${choice.letter}.</span>
+            <span>${choice.text}</span>
+          </div>
+        `).join("");
+
+        return `
+          <article id="card-${block.id}" class="question-card bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200">
+              <h3 class="text-base sm:text-lg font-bold text-slate-900">${block.title}</h3>
+              <span id="status-${block.id}" class="text-xs font-medium text-slate-400">
+                0 / ${block.items.length} Matched
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <div class="lg:col-span-5 space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Medical Terms</div>
+                ${leftRows}
+              </div>
+              <div class="lg:col-span-7 space-y-2">
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Appropriate Meanings</div>
+                ${rightRows}
+              </div>
+            </div>
+
+            <div id="review-${block.id}" class="hidden mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm"></div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderCoverageReport() {
+      const container = document.getElementById("coverage-report-content");
+      container.innerHTML = coverageReportData.map(lec => `
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-900 text-white px-4 py-3">
+            <h3 class="text-base font-bold">${lec.lectureTitle}</h3>
+            <p class="text-xs text-slate-300 mt-0.5">${lec.summary}</p>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-700 font-bold">
+                <tr>
+                  <th class="px-3.5 py-2.5 w-28">Pages</th>
+                  <th class="px-3.5 py-2.5 w-1/4">Lecture Section &amp; Diagrams</th>
+                  <th class="px-3.5 py-2.5 w-1/4">Mapped Exam Items</th>
+                  <th class="px-3.5 py-2.5">Verified Terms, Tables &amp; Diagrams</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                ${lec.rows.map(r => `
+                  <tr class="align-top">
+                    <td class="px-3.5 py-2.5 font-bold text-indigo-700 whitespace-nowrap">${r.pages}</td>
+                    <td class="px-3.5 py-2.5 font-semibold text-slate-900">${r.topic}</td>
+                    <td class="px-3.5 py-2.5 font-medium text-blue-700">${r.items}</td>
+                    <td class="px-3.5 py-2.5 text-slate-700">${r.verified}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderOfficialAnswerKey() {
+      const container = document.getElementById("answer-key-content");
+      const letters = ["A", "B", "C", "D"];
+
+      // Part 1 Grid (4 columns × 35 rows = 140 answers)
+      let part1Rows = "";
+      for (let r = 0; r < 35; r++) {
+        const c1 = mcqData[r];
+        const c2 = mcqData[r + 35];
+        const c3 = mcqData[r + 70];
+        const c4 = mcqData[r + 105];
+        part1Rows += `
+          <tr class="divide-x divide-slate-200">
+            <td class="px-3 py-2 font-semibold text-slate-800">${c1.id}. <span class="text-blue-700 font-extrabold ml-1">${letters[c1.correct]}</span></td>
+            <td class="px-3 py-2 font-semibold text-slate-800">${c2.id}. <span class="text-blue-700 font-extrabold ml-1">${letters[c2.correct]}</span></td>
+            <td class="px-3 py-2 font-semibold text-slate-800">${c3.id}. <span class="text-blue-700 font-extrabold ml-1">${letters[c3.correct]}</span></td>
+            <td class="px-3 py-2 font-semibold text-slate-800">${c4.id}. <span class="text-blue-700 font-extrabold ml-1">${letters[c4.correct]}</span></td>
+          </tr>
+        `;
+      }
+
+      // Part 2 Complete the Table Answer Key
+      const part2Html = wordAnalysisData.map(item => `
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-100 px-4 py-2 font-bold text-sm text-slate-900">
+            (${item.id}) ${item.term}
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-600 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="px-3 py-2 w-1/5">(prefix)</th>
+                  <th class="px-3 py-2 w-1/4">(root)</th>
+                  <th class="px-3 py-2 w-1/5">(suffix)</th>
+                  <th class="px-3 py-2 w-1/3">Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="divide-x divide-slate-200 bg-white">
+                  <td class="px-3 py-2 font-semibold text-slate-900">${item.prefix}</td>
+                  <td class="px-3 py-2 font-semibold text-slate-900">${item.root}</td>
+                  <td class="px-3 py-2 font-semibold text-slate-900">${item.suffix}</td>
+                  <td class="px-3 py-2 text-slate-800">${item.meaning}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `).join("");
+
+      // Part 3 Matching Answer Key
+      const part3Html = matchingBlocks.map(block => `
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-100 px-4 py-2 font-bold text-sm text-slate-900">
+            ${block.title}
+          </div>
+          <div class="p-4 grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-sm">
+            ${block.items.map(it => `
+              <div class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 font-semibold text-slate-800">
+                ${it.num}. <span class="text-blue-700 font-extrabold ml-1">${it.correctLetter}</span>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      container.innerHTML = `
+        <div class="space-y-3">
+          <h3 class="text-lg font-extrabold text-slate-900">Part 1 – Multiple-choice questions (140 answers)</h3>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full divide-y divide-slate-200 text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-700 font-bold">
+                <tr class="divide-x divide-slate-200">
+                  <th class="px-3 py-2.5 text-left">Question / Answer</th>
+                  <th class="px-3 py-2.5 text-left">Question / Answer</th>
+                  <th class="px-3 py-2.5 text-left">Question / Answer</th>
+                  <th class="px-3 py-2.5 text-left">Question / Answer</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                ${part1Rows}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-lg font-extrabold text-slate-900">Part 2 – Complete the table: Answer key (40 terms)</h3>
+          <div class="space-y-3">
+            ${part2Html}
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-lg font-extrabold text-slate-900">Part 3 – Matching questions (50 answers)</h3>
+          <div class="space-y-4">
+            ${part3Html}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       6. INPUT HANDLERS & PROGRESS COUNTER
+       ========================================================================= */
+    function selectMCQ(qid, optIdx) {
+      if (examSubmitted) return;
+      userAnswers.mcq[qid] = optIdx;
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById(`mcq-${qid}-opt-${i}`);
+        const badge = document.getElementById(`mcq-${qid}-badge-${i}`);
+        if (i === optIdx) {
+          btn.classList.add("option-selected");
+          badge.classList.remove("bg-slate-100", "text-slate-700");
+          badge.classList.add("bg-blue-600", "text-white");
+        } else {
+          btn.classList.remove("option-selected");
+          badge.classList.add("bg-slate-100", "text-slate-700");
+          badge.classList.remove("bg-blue-600", "text-white");
+        }
+      }
+
+      const statusEl = document.getElementById(`status-mcq-${qid}`);
+      statusEl.textContent = "Answered";
+      statusEl.className = "text-xs font-semibold text-blue-600 shrink-0";
+      updateProgressCounter();
+    }
+
+    function updateAnalysis(id, field, value) {
+      if (examSubmitted) return;
+      userAnswers.analysis[id][field] = value;
+
+      const ans = userAnswers.analysis[id];
+      const filled = ["prefix", "root", "suffix", "meaning"].filter(k => ans[k].trim().length > 0).length;
+      const statusEl = document.getElementById(`status-mwa-${id}`);
+      if (filled === 4) {
+        statusEl.textContent = "Completed (4/4)";
+        statusEl.className = "text-xs font-semibold text-blue-600";
+      } else if (filled > 0) {
+        statusEl.textContent = `Partial (${filled}/4)`;
+        statusEl.className = "text-xs font-semibold text-amber-600";
+      } else {
+        statusEl.textContent = "Unanswered";
+        statusEl.className = "text-xs font-medium text-slate-400";
+      }
+      updateProgressCounter();
+    }
+
+    function selectMatch(num, blockId, letter) {
+      if (examSubmitted) return;
+      if (letter) {
+        userAnswers.matching[num] = letter;
+      } else {
+        delete userAnswers.matching[num];
+      }
+
+      const block = matchingBlocks.find(b => b.id === blockId);
+      const count = block.items.filter(it => userAnswers.matching[it.num]).length;
+      const statusEl = document.getElementById(`status-${blockId}`);
+      statusEl.textContent = `${count} / ${block.items.length} Matched`;
+      statusEl.className = count === block.items.length
+        ? "text-xs font-semibold text-blue-600"
+        : "text-xs font-medium text-slate-500";
+      updateProgressCounter();
+    }
+
+    function updateProgressCounter() {
+      const mcqCount = Object.keys(userAnswers.mcq).length;
+      const mwaCount = wordAnalysisData.filter(w => {
+        const a = userAnswers.analysis[w.id];
+        return a.prefix.trim() && a.root.trim() && a.suffix.trim() && a.meaning.trim();
+      }).length;
+      const matchCount = Object.keys(userAnswers.matching).length;
+
+      const totalCompleted = mcqCount + mwaCount + matchCount;
+      document.getElementById("answered-count").textContent = totalCompleted;
+      document.getElementById("bottom-answered-count").textContent = totalCompleted;
+    }
+
+    /* =========================================================================
+       7. NAVIGATION & MODALS
+       ========================================================================= */
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = "tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-blue-600 text-white whitespace-nowrap cursor-pointer";
+        } else if (btn.dataset.tab === "coverage") {
+          btn.className = "tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 whitespace-nowrap cursor-pointer";
+        } else {
+          btn.className = "tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap cursor-pointer";
+        }
+      });
+
+      const secMcq = document.getElementById("section-mcq");
+      const secAnalysis = document.getElementById("section-analysis");
+      const secMatch = document.getElementById("section-matching");
+      const secCoverage = document.getElementById("section-coverage");
+
+      if (tabName === "all") {
+        secMcq.classList.remove("hidden");
+        secAnalysis.classList.remove("hidden");
+        secMatch.classList.remove("hidden");
+        secCoverage.classList.add("hidden");
+      } else {
+        secMcq.classList.toggle("hidden", tabName !== "mcq");
+        secAnalysis.classList.toggle("hidden", tabName !== "analysis");
+        secMatch.classList.toggle("hidden", tabName !== "matching");
+        secCoverage.classList.toggle("hidden", tabName !== "coverage");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openSubmitModal() {
+      const answered = parseInt(document.getElementById("answered-count").textContent, 10);
+      const total = 230;
+      const remaining = total - answered;
+
+      document.getElementById("modal-title").textContent = "Submit Medical Exam – Part 2 for Grading?";
+      document.getElementById("modal-message").textContent = remaining > 0
+        ? `You have completed ${answered} of ${total} items (${remaining} item(s) remain incomplete). Submit now to lock your answers, calculate your score, and check which questions were answered correctly or incorrectly?`
+        : `You have completed all ${total} items! Submit now to lock your answers, calculate your score, and check which questions were answered correctly or incorrectly.`;
+
+      const confirmBtn = document.getElementById("modal-confirm-btn");
+      confirmBtn.textContent = "Submit & Grade";
+      confirmBtn.className = "px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm cursor-pointer";
+      confirmBtn.onclick = () => {
+        closeModal();
+        gradeExam();
+      };
+      document.getElementById("modal-overlay").classList.remove("hidden");
+    }
+
+    function openResetModal() {
+      document.getElementById("modal-title").textContent = "Retake Medical Exam – Part 2?";
+      document.getElementById("modal-message").textContent = "This will clear all entered answers and scores so you can retake the examination from the start.";
+
+      const confirmBtn = document.getElementById("modal-confirm-btn");
+      confirmBtn.textContent = "Reset Exam";
+      confirmBtn.className = "px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm cursor-pointer";
+      confirmBtn.onclick = () => {
+        closeModal();
+        resetExam();
+      };
+      document.getElementById("modal-overlay").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-overlay").classList.add("hidden");
+    }
+
+    /* =========================================================================
+       8. AUTOMATIC GRADING ENGINE (STRICT ANSWER VISIBILITY — NO ANSWERS REVEALED)
+       ========================================================================= */
+    function normalizeToken(str) {
+      return (str || "")
+        .toLowerCase()
+        .trim()
+        .replace(/[–—]/g, "-")
+        .replace(/\s+/g, " ");
+    }
+
+    function checkWordPart(userVal, acceptedList) {
+      const normUser = normalizeToken(userVal);
+      if (!normUser) return false;
+      const strippedUser = normUser.replace(/^-+|-+$/g, "");
+
+      return acceptedList.some(acc => {
+        const normAcc = normalizeToken(acc);
+        if (normAcc === "-") return normUser === "-";
+        const strippedAcc = normAcc.replace(/^-+|-+$/g, "");
+        return normUser === normAcc || (strippedUser.length > 0 && strippedUser === strippedAcc);
+      });
+    }
+
+    function checkMeaning(userVal, keywords) {
+      const normUser = normalizeToken(userVal);
+      if (!normUser || normUser === "-") return false;
+      let hits = 0;
+      keywords.forEach(kw => {
+        if (normUser.includes(kw.toLowerCase())) hits++;
+      });
+      const required = keywords.length >= 3 ? 2 : 1;
+      return hits >= required;
+    }
+
+    function gradeExam() {
+      examSubmitted = true;
+
+      // 1. Grade Part 1: MCQs (140 points) — Indicate Correct/Incorrect ONLY; never reveal correct option
+      let part1Earned = 0;
+      mcqData.forEach(q => {
+        const selected = userAnswers.mcq[q.id];
+        const isCorrect = selected === q.correct;
+        if (isCorrect) part1Earned++;
+
+        const card = document.getElementById(`card-mcq-${q.id}`);
+        card.dataset.result = isCorrect ? "correct" : "incorrect";
+
+        const statusEl = document.getElementById(`status-mcq-${q.id}`);
+        if (isCorrect) {
+          statusEl.textContent = "Correct (1/1 pt)";
+          statusEl.className = "text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 shrink-0";
+        } else {
+          statusEl.textContent = selected === undefined ? "Unanswered – Incorrect (0/1 pt)" : "Incorrect (0/1 pt)";
+          statusEl.className = "text-xs font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-md border border-red-200 shrink-0";
+        }
+
+        for (let i = 0; i < 4; i++) {
+          const btn = document.getElementById(`mcq-${q.id}-opt-${i}`);
+          const badge = document.getElementById(`mcq-${q.id}-badge-${i}`);
+          btn.classList.add("locked");
+          btn.disabled = true;
+
+          // Only style the user's selected option; NEVER highlight an unselected correct option
+          if (i === selected) {
+            if (isCorrect) {
+              btn.classList.add("option-correct");
+              badge.className = "inline-flex items-center justify-center w-6 h-6 rounded-lg bg-emerald-600 text-white font-bold text-xs shrink-0 mt-0.5";
+            } else {
+              btn.classList.add("option-incorrect");
+              badge.className = "inline-flex items-center justify-center w-6 h-6 rounded-lg bg-red-600 text-white font-bold text-xs shrink-0 mt-0.5";
+            }
+          }
+        }
+
+        const reviewBox = document.getElementById(`review-mcq-${q.id}`);
+        reviewBox.classList.remove("hidden");
+        reviewBox.innerHTML = isCorrect
+          ? `<div class="font-bold text-emerald-800">Result: Answered Correctly (1 / 1 pt)</div>`
+          : `<div class="font-bold text-red-800">Result: Answered Incorrectly (0 / 1 pt)</div>`;
+      });
+
+      // 2. Grade Part 2: Complete the Table (40 terms × 4 = 160 points) — Indicate Correct/Incorrect ONLY
+      let part2Earned = 0;
+      wordAnalysisData.forEach(item => {
+        const ans = userAnswers.analysis[item.id];
+        const pOk = checkWordPart(ans.prefix, item.acceptPrefix);
+        const rOk = checkWordPart(ans.root, item.acceptRoot);
+        const sOk = checkWordPart(ans.suffix, item.acceptSuffix);
+        const mOk = checkMeaning(ans.meaning, item.meaningKeywords);
+
+        const itemScore = (pOk ? 1 : 0) + (rOk ? 1 : 0) + (sOk ? 1 : 0) + (mOk ? 1 : 0);
+        part2Earned += itemScore;
+
+        const card = document.getElementById(`card-mwa-${item.id}`);
+        card.dataset.result = itemScore === 4 ? "correct" : "incorrect";
+
+        const markField = (field, ok) => {
+          const inp = document.getElementById(`mwa-${item.id}-${field}`);
+          const res = document.getElementById(`mwa-${item.id}-res-${field}`);
+          inp.disabled = true;
+          res.classList.remove("hidden");
+          if (ok) {
+            inp.classList.add("border-emerald-500", "bg-emerald-50");
+            res.className = "text-xs font-semibold text-emerald-700 mt-1";
+            res.textContent = "Correct";
+          } else {
+            inp.classList.add("border-red-500", "bg-red-50");
+            res.className = "text-xs font-semibold text-red-700 mt-1";
+            res.textContent = "Incorrect";
+          }
+        };
+
+        markField("prefix", pOk);
+        markField("root", rOk);
+        markField("suffix", sOk);
+        markField("meaning", mOk);
+
+        const statusEl = document.getElementById(`status-mwa-${item.id}`);
+        statusEl.textContent = itemScore === 4
+          ? `Correct (${itemScore} / 4 pts)`
+          : `Incorrect (${itemScore} / 4 pts)`;
+        statusEl.className = itemScore === 4
+          ? "text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200"
+          : "text-xs font-bold text-red-700 bg-red-50 px-2.5 py-1 rounded-md border border-red-200";
+
+        const reviewBox = document.getElementById(`review-mwa-${item.id}`);
+        reviewBox.classList.remove("hidden");
+        reviewBox.innerHTML = `<div class="font-bold ${itemScore === 4 ? "text-emerald-800" : "text-slate-800"}">Result: ${itemScore} of 4 parts answered correctly.</div>`;
+      });
+
+      // 3. Grade Part 3: Matching Questions (50 points) — Indicate Correct/Incorrect ONLY
+      let part3Earned = 0;
+      matchingBlocks.forEach(block => {
+        let blockScore = 0;
+        block.items.forEach(item => {
+          const chosen = userAnswers.matching[item.num] || "";
+          const isOk = chosen === item.correctLetter;
+          if (isOk) {
+            part3Earned++;
+            blockScore++;
+          }
+
+          const sel = document.getElementById(`match-sel-${item.num}`);
+          const row = document.getElementById(`match-row-${item.num}`);
+          const fb = document.getElementById(`match-fb-${item.num}`);
+          sel.disabled = true;
+          fb.classList.remove("hidden");
+
+          if (isOk) {
+            row.classList.add("border-emerald-300", "bg-emerald-50/60");
+            fb.className = "text-xs font-bold text-emerald-700";
+            fb.textContent = "Correct";
+          } else {
+            row.classList.add("border-red-300", "bg-red-50/60");
+            fb.className = "text-xs font-bold text-red-700";
+            fb.textContent = "Incorrect";
+          }
+        });
+
+        const card = document.getElementById(`card-${block.id}`);
+        card.dataset.result = blockScore === block.items.length ? "correct" : "incorrect";
+
+        const statusEl = document.getElementById(`status-${block.id}`);
+        statusEl.textContent = `Score: ${blockScore} / ${block.items.length} pts`;
+        statusEl.className = blockScore === block.items.length
+          ? "text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200"
+          : "text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200";
+
+        const reviewBox = document.getElementById(`review-${block.id}`);
+        reviewBox.classList.remove("hidden");
+        reviewBox.innerHTML = `<span class="font-bold text-slate-800">Exercise Result:</span> <span class="text-slate-700">${blockScore} of ${block.items.length} items matched correctly.</span>`;
+      });
+
+      // 4. Update Scoreboard (Without revealing any answer key)
+      const totalEarned = part1Earned + part2Earned + part3Earned;
+      const totalPossible = 350;
+      const pct = Math.round((totalEarned / totalPossible) * 100);
+
+      document.getElementById("score-total-display").textContent = `${totalEarned} / ${totalPossible}`;
+      document.getElementById("score-percent-display").textContent = `${pct}%`;
+      document.getElementById("score-part1-display").textContent = `${part1Earned} / 140`;
+      document.getElementById("score-part23-display").textContent = `${part2Earned + part3Earned} / 210`;
+
+      const badge = document.getElementById("exam-status-badge");
+      badge.textContent = `Graded • ${pct}%`;
+      badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800";
+
+      document.getElementById("results-dashboard").classList.remove("hidden");
+      document.getElementById("submit-exam-btn").classList.add("hidden");
+      document.getElementById("bottom-submit-bar").classList.add("hidden");
+      document.getElementById("reset-exam-btn").classList.remove("hidden");
+
+      switchTab("all");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function filterReview(mode) {
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        if (btn.dataset.filter === mode) {
+          btn.classList.add("ring-2", "ring-offset-1", "ring-blue-500");
+        } else {
+          btn.classList.remove("ring-2", "ring-offset-1", "ring-blue-500");
+        }
+      });
+
+      document.querySelectorAll(".question-card").forEach(card => {
+        if (mode === "all") {
+          card.classList.remove("hidden");
+        } else {
+          card.classList.toggle("hidden", card.dataset.result !== mode);
+        }
+      });
+    }
+
+    function resetExam() {
+      examSubmitted = false;
+      userAnswers.mcq = {};
+      userAnswers.analysis = {};
+      userAnswers.matching = {};
+
+      document.getElementById("results-dashboard").classList.add("hidden");
+      document.getElementById("submit-exam-btn").classList.remove("hidden");
+      document.getElementById("bottom-submit-bar").classList.remove("hidden");
+      document.getElementById("reset-exam-btn").classList.add("hidden");
+
+      const badge = document.getElementById("exam-status-badge");
+      badge.textContent = "In Progress";
+      badge.className = "inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-amber-100 text-amber-800";
+
+      initExam();
+      switchTab("all");
+    }
+
+    window.addEventListener("DOMContentLoaded", initExam);
+  </script>
+</body>
+</html>
